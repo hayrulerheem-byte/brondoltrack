@@ -40,8 +40,8 @@ const int PIN_BAT = 34;
 
 // ---- Kalibrasi (ubah ikut prototaip sebenar) ----
 const float HX_SCALE      = 21000.0;  // faktor kalibrasi load cell (unit mentah per kg)
-const float BIN_EMPTY_CM  = 40.0;     // jarak sensor ke dasar tong kosong
-const float BIN_FULL_CM   = 8.0;      // jarak bila tong penuh
+const float BIN_EMPTY_CM  = 39.0;     // jarak sensor ke dasar tong kosong (JSN-SR04T min. range; blueprint helaian 3)
+const float BIN_FULL_CM   = 27.0;     // jarak bila tong penuh (elak zon mati sensor; blueprint helaian 3)
 const float BAT_DIVIDER   = (100.0 + 22.0) / 22.0;
 const float BAT_MIN_V = 11.0, BAT_MAX_V = 12.7; // bateri asid-plumbum / LiFePO4 12V (anggaran)
 
