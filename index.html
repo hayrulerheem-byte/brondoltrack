@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5a34">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BrondolTrack">
+<title>BrondolTrack – Pengutip Brondolan Pintar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5a34'/%3E%3Ccircle cx='24' cy='30' r='9' fill='%23e0661f'/%3E%3Ccircle cx='40' cy='28' r='8' fill='%23c2410c'/%3E%3Ccircle cx='32' cy='42' r='9' fill='%23f4c430'/%3E%3C/svg%3E">
+<style>
+:root{
+  --g9:#123a21; --g8:#1f5a34; --g7:#2a7444; --g5:#4caf6a; --g1:#e8f3ea; --g0:#f4f8f3;
+  --y:#f4c430; --y2:#ffe28a; --o:#e0661f; --r:#c0392b; --ink:#1c2a20; --mut:#5c6f62;
+  --card:#ffffff; --rad:18px; --sh:0 4px 14px rgba(18,58,33,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--g0);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--g9),var(--g8));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh)}
+header .logo{width:40px;height:40px;border-radius:12px;background:var(--y);display:grid;place-items:center;font-size:22px}
+header h1{font-size:19px;margin:0;letter-spacing:.3px}
+header small{display:block;color:var(--y2);font-size:12px;font-weight:500}
+header .conn{margin-left:auto;font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}
+header .conn.on{background:var(--y);color:var(--g9);font-weight:700}
+main{padding:14px;max-width:560px;margin:0 auto}
+.screen{display:none}.screen.active{display:block}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--g8);display:flex;align-items:center;gap:8px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--y);color:var(--g9)}
+.badge.demo{background:#ffe1cc;color:#8a3b0b}
+.badge.grey{background:#e4e9e5;color:var(--mut)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;background:var(--g8);color:#fff;transition:transform .08s, filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.y{background:var(--y);color:var(--g9)}
+.btn.o{background:var(--o)}
+.btn.r{background:var(--r)}
+.btn.ghost{background:var(--g1);color:var(--g8)}
+.btn:disabled{filter:grayscale(1) opacity(.5)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.power{width:150px;height:150px;border-radius:50%;margin:6px auto 12px;display:grid;place-items:center;font-size:20px;font-weight:800;border:8px solid var(--g1);background:#dfe7e1;color:var(--mut);cursor:pointer;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
+.power.on{background:radial-gradient(circle at 35% 30%,#6fd08b,var(--g7));color:#fff;border-color:var(--y);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(244,196,48,.6)}50%{box-shadow:0 0 0 14px rgba(244,196,48,0)}}
+.power svg{width:46px;height:46px;display:block;margin:0 auto 2px}
+.stat{background:var(--g1);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--g8);line-height:1.1}
+.stat span{font-size:12px;color:var(--mut)}
+.meter{height:22px;border-radius:999px;background:#e4e9e5;overflow:hidden;position:relative}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--g5),var(--y));transition:width .4s}
+.meter.warn i{background:linear-gradient(90deg,var(--y),var(--o))}
+.meter.full i{background:var(--r)}
+.meter em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.alert{display:none;background:var(--r);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;margin-bottom:14px;animation:blink 1s infinite}
+.alert.show{display:block}
+@keyframes blink{50%{opacity:.75}}
+input[type=range]{width:100%;height:44px;accent-color:var(--g8)}
+.seg{display:flex;background:var(--g1);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:50px;border:0;border-radius:11px;background:transparent;font-size:16px;font-weight:700;color:var(--g8)}
+.seg button.sel{background:var(--g8);color:#fff}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:50px;border:2px solid #d7e2da;border-radius:12px;padding:10px 12px;font-size:16px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g7)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:#fff6e0;border:2px dashed var(--y)}
+.switch input{width:56px;height:30px;min-height:0;accent-color:var(--o)}
+.muted{color:var(--mut);font-size:13px}
+.list .item{border-bottom:1px solid #edf1ee;padding:10px 0;display:flex;gap:10px;align-items:flex-start}
+.list .item:last-child{border:0}
+.list .kg{min-width:70px;text-align:right;font-weight:800;color:var(--g8);font-size:18px}
+.list .del{border:0;background:none;color:var(--r);font-size:20px;min-width:40px;min-height:40px}
+.timer{font:800 34px/1 ui-monospace,Menlo,monospace;text-align:center;color:var(--g8);margin:6px 0}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;display:flex;box-shadow:0 -4px 14px rgba(18,58,33,.12);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;min-height:70px;font-size:12px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button .ic{font-size:24px}
+nav button.sel{color:var(--g8);background:var(--g1);box-shadow:inset 0 4px 0 var(--y)}
+canvas{width:100%;display:block}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--g9);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+.log{font:12px/1.4 ui-monospace,monospace;background:#0f2417;color:#bfe8c9;border-radius:12px;padding:10px;max-height:130px;overflow:auto;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #edf1ee;text-align:left}
+code{background:var(--g1);padding:1px 5px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌴</div>
+  <div><h1>BrondolTrack</h1><small>Pengutip Brondolan Pintar</small></div>
+  <div id="connPill" class="conn">Tidak bersambung</div>
+</header>
+
+<main>
+<!-- ============ SKRIN 1: KAWALAN ============ -->
+<section id="s-kawal" class="screen active">
+  <div id="binAlert" class="alert">⚠️ Tong PENUH! Sila kosongkan tong brondolan sebelum meneruskan.</div>
+
+  <div class="card">
+    <h2>🔗 Sambungan Roller <span id="modeBadge" class="badge grey">Belum disambung</span></h2>
+    <div class="switch">
+      <div><b>Mod Demo / Simulasi</b><div class="muted">Tiada perkakasan diperlukan – data disimulasi</div></div>
+      <input type="checkbox" id="demoToggle" aria-label="Mod Demo">
+    </div>
+    <div style="height:10px"></div>
+    <button class="btn" id="btnConnect">📶 Sambung (Bluetooth)</button>
+    <p class="muted" id="bleNote" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <h2>⚙️ Motor Roller</h2>
+    <div id="powerBtn" class="power" role="button" aria-label="Hidup/Mati motor">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg><span id="powerTxt">MATI</span></div>
+    </div>
+    <label for="speed" style="text-align:left">Kelajuan roller: <b id="speedVal">60</b>%</label>
+    <input type="range" id="speed" min="0" max="100" step="5" value="60">
+    <label style="text-align:left">Arah putaran</label>
+    <div class="seg" id="dirSeg">
+      <button data-dir="F" class="sel">⬆️ Hadapan</button>
+      <button data-dir="R">⬇️ Undur</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Status Masa Nyata</h2>
+    <div class="grid2">
+      <div class="stat"><b id="kgLive">0.00</b><span>kg dikutip (sesi)</span></div>
+      <div class="stat"><b id="batVal">--</b><span>Bateri %</span></div>
+    </div>
+    <label>Paras tong brondolan</label>
+    <div class="meter" id="binMeter"><i id="binBar" style="width:0%"></i><em id="binTxt">0%</em></div>
+    <label>Bateri</label>
+    <div class="meter" id="batMeter"><i id="batBar" style="width:0%"></i><em id="batTxt">--</em></div>
+    <div style="height:10px"></div>
+    <button class="btn ghost" id="btnEmpty">🗑️ Tong dikosongkan (reset paras)</button>
+  </div>
+
+  <div class="card">
+    <h2>⏱️ Sesi Kutipan</h2>
+    <div class="timer" id="sessTimer">00:00:00</div>
+    <div class="row">
+      <button class="btn y" id="btnSessStart">▶ Mula Sesi</button>
+      <button class="btn o" id="btnSessEnd" disabled>■ Tamat & Rekod</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">Tamatkan sesi untuk isi borang rekod secara automatik (berat, masa, GPS).</p>
+  </div>
+
+  <div class="card">
+    <h2>🧾 Log Arahan BLE</h2>
+    <div class="log" id="bleLog">—</div>
+  </div>
+</section>
+
+<!-- ============ SKRIN 2: REKOD ============ -->
+<section id="s-rekod" class="screen">
+  <div class="card">
+    <h2>📝 Rekod Kutipan Baharu</h2>
+    <form id="recForm" autocomplete="off">
+      <label for="fDate">Tarikh & masa</label>
+      <input type="datetime-local" id="fDate" required>
+      <div class="row">
+        <div><label for="fBlok">Blok</label><input id="fBlok" placeholder="cth. B12" required list="blokList"></div>
+        <div><label for="fPeringkat">Peringkat ladang</label><input id="fPeringkat" placeholder="cth. Peringkat 2" list="peringkatList"></div>
+      </div>
+      <datalist id="blokList"></datalist><datalist id="peringkatList"></datalist>
+      <label for="fPekerja">Nama pekerja</label>
+      <input id="fPekerja" placeholder="cth. Ahmad" required list="pekerjaList"><datalist id="pekerjaList"></datalist>
+      <div class="row">
+        <div><label for="fKg">Berat brondolan (kg)</label><input type="number" id="fKg" step="0.01" min="0" inputmode="decimal" required></div>
+        <div><label for="fMin">Masa diambil (minit)</label><input type="number" id="fMin" step="1" min="1" inputmode="numeric" required></div>
+      </div>
+      <label>Lokasi GPS (pilihan)</label>
+      <div class="row">
+        <input id="fGps" placeholder="lat, long" readonly>
+        <button type="button" class="btn ghost" id="btnGps" style="flex:0 0 120px">📍 Ambil</button>
+      </div>
+      <label for="fNota">Nota</label>
+      <textarea id="fNota" placeholder="cth. Kawasan berlumpur, banyak pelepah"></textarea>
+      <div style="height:12px"></div>
+      <button class="btn" type="submit">💾 Simpan Rekod</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>📚 Senarai Rekod <span class="badge" id="recCount">0</span></h2>
+    <div class="list" id="recList"></div>
+  </div>
+</section>
+
+<!-- ============ SKRIN 3: PAPAN PEMUKA ============ -->
+<section id="s-dash" class="screen">
+  <div class="card">
+    <h2>📈 Ringkasan Kutipan</h2>
+    <div class="grid2">
+      <div class="stat"><b id="dToday">0</b><span>kg hari ini</span></div>
+      <div class="stat"><b id="dWeek">0</b><span>kg minggu ini (7 hari)</span></div>
+      <div class="stat"><b id="dRate">0</b><span>kg / jam (purata)</span></div>
+      <div class="stat"><b id="dCount">0</b><span>bilangan sesi</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🌴 Kutipan Mengikut Blok (kg)</h2>
+    <canvas id="chartBlok" height="230"></canvas>
+  </div>
+  <div class="card">
+    <h2>👷 Prestasi Pekerja</h2>
+    <table id="tblPekerja"><thead><tr><th>Pekerja</th><th>kg</th><th>kg/jam</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="card">
+    <h2>📤 Data</h2>
+    <button class="btn y" id="btnCsv">⬇️ Eksport CSV</button>
+    <div style="height:10px"></div>
+    <div class="row">
+      <button class="btn ghost" id="btnClearSample">🧹 Padam rekod contoh</button>
+      <button class="btn ghost" id="btnAddSample">➕ Tambah contoh</button>
+    </div>
+    <div style="height:10px"></div>
+    <button class="btn r" id="btnClearAll">🗑️ Padam SEMUA rekod</button>
+    <p class="muted" style="margin:8px 0 0">Rekod bertanda <span class="badge demo">CONTOH</span> ialah data contoh untuk demo sahaja.</p>
+  </div>
+</section>
+
+<!-- ============ SKRIN 4: INFO ============ -->
+<section id="s-info" class="screen">
+  <div class="card">
+    <h2>ℹ️ Tentang BrondolTrack</h2>
+    <p>Aplikasi prototaip untuk <b>pengutip brondolan jenis roller</b> (roller cage + tong kutipan). Ia menambah dua fungsi pintar yang tiada pada roller cage biasa di pasaran:</p>
+    <ol>
+      <li><b>Kawal roller</b> bermotor melalui Bluetooth (hidup/mati, kelajuan, arah, amaran tong penuh, bateri).</li>
+      <li><b>Rekod kutipan</b> digital – berat, blok, pekerja, masa, GPS – dengan papan pemuka & eksport CSV.</li>
+    </ol>
+    <p class="muted">Data disimpan dalam telefon (localStorage) sahaja – boleh guna tanpa internet selepas dibuka.</p>
+  </div>
+  <div class="card">
+    <h2>📡 Protokol BLE (untuk ESP32)</h2>
+    <p class="muted">Perkhidmatan Nordic UART (NUS):</p>
+    <table>
+      <tr><td>Service</td><td><code>6e400001-b5a3-f393-e0a9-e50e24dcca9e</code></td></tr>
+      <tr><td>RX (telefon → ESP32, write)</td><td><code>6e400002-…</code></td></tr>
+      <tr><td>TX (ESP32 → telefon, notify)</td><td><code>6e400003-…</code></td></tr>
+    </table>
+    <p><b>Arahan dihantar:</b> <code>ON</code> <code>OFF</code> <code>SPD:0-100</code> <code>DIR:F</code> <code>DIR:R</code> <code>TARE</code> <code>STATUS</code></p>
+    <p><b>Data diterima:</b> <code>BAT:87</code> <code>BIN:45</code> <code>KG:3.42</code> <code>FULL:1</code> <code>MOTOR:ON</code></p>
+  </div>
+  <div class="card">
+    <h2>📱 Keserasian</h2>
+    <p class="muted">Kawalan Bluetooth sebenar: <b>Chrome / Edge di Android</b> (atau Chrome desktop). iPhone Safari tidak menyokong Web Bluetooth – guna <b>Mod Demo</b> atau app Bluefy. Fungsi Rekod & Papan Pemuka berfungsi di semua telefon.</p>
+    <p class="muted">Pasang ke skrin utama: menu Chrome ⋮ → <i>Tambah ke skrin utama</i>.</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button data-s="s-kawal" class="sel"><span class="ic">🎮</span>Kawal</button>
+  <button data-s="s-rekod"><span class="ic">📝</span>Rekod</button>
+  <button data-s="s-dash"><span class="ic">📈</span>Papan Pemuka</button>
+  <button data-s="s-info"><span class="ic">ℹ️</span>Info</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= BrondolTrack =================
+   Satu fail HTML. Tiada pustaka luar. Data: localStorage.
+   ================================================ */
+const $ = s => document.querySelector(s);
+const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // tulis ke ESP32
+const NUS_TX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // notifikasi dari ESP32
+const KEY = 'brondoltrack.records.v1';
+const BIN_CAPACITY_KG = 25; // anggaran kapasiti tong (kg)
+
+const st = { mode:null, motor:false, speed:60, dir:'F', bat:null, bin:0, kg:0, full:false,
+             device:null, rx:null, sim:null, sessStart:null, sessTimer:null, sessKg0:0 };
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+function log(m){const l=$('#bleLog');const ts=new Date().toLocaleTimeString('ms-MY',{hour12:false});l.textContent=(l.textContent==='—'?'':l.textContent)+`[${ts}] ${m}\n`;l.scrollTop=l.scrollHeight}
+
+/* ---------- Navigasi ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.s===id));
+  if(id==='s-dash')renderDash(); if(id==='s-rekod')renderList(); window.scrollTo(0,0)}
+
+/* ---------- Status UI ---------- */
+function renderStatus(){
+  const connected = !!st.mode;
+  $('#connPill').textContent = st.mode==='ble'?'● BLE bersambung':st.mode==='demo'?'● Mod Demo':'Tidak bersambung';
+  $('#connPill').classList.toggle('on',connected);
+  const mb=$('#modeBadge'); mb.className='badge '+(st.mode==='demo'?'demo':st.mode==='ble'?'':'grey');
+  mb.textContent= st.mode==='demo'?'SIMULASI':st.mode==='ble'?(st.device?.name||'BLE'):'Belum disambung';
+  $('#btnConnect').textContent = st.mode==='ble'?'❌ Putuskan Sambungan':'📶 Sambung (Bluetooth)';
+  $('#btnConnect').disabled = st.mode==='demo';
+  $('#powerBtn').classList.toggle('on',st.motor);
+  $('#powerTxt').textContent = st.motor?'HIDUP':'MATI';
+  $('#speedVal').textContent = st.speed;
+  document.querySelectorAll('#dirSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.dir===st.dir));
+  $('#kgLive').textContent = st.kg.toFixed(2);
+  const bat = st.bat==null?null:Math.round(st.bat);
+  $('#batVal').textContent = bat==null?'--':bat;
+  $('#batBar').style.width=(bat||0)+'%'; $('#batTxt').textContent=bat==null?'--':bat+'%';
+  $('#batMeter').className='meter'+(bat!=null&&bat<20?' full':bat!=null&&bat<40?' warn':'');
+  const bin=Math.round(st.bin); $('#binBar').style.width=bin+'%'; $('#binTxt').textContent=bin+'%'+(st.full?' – PENUH':'');
+  $('#binMeter').className='meter'+(st.full||bin>=100?' full':bin>=80?' warn':'');
+  $('#binAlert').classList.toggle('show',st.full);
+}
+
+/* ---------- Hantar arahan ---------- */
+async function send(cmd){
+  log('→ '+cmd);
+  if(st.mode==='ble' && st.rx){
+    try{ await st.rx.writeValue(new TextEncoder().encode(cmd+'\n')); }
+    catch(e){ log('Ralat hantar: '+e.message); toast('Gagal hantar arahan'); }
+  } else if(st.mode==='demo'){ simCommand(cmd); }
+  else { toast('Sambung roller dulu (atau hidupkan Mod Demo)'); return false; }
+  return true;
+}
+function handleIncoming(line){
+  line=line.trim(); if(!line)return; log('← '+line);
+  const [k,v]=line.split(':');
+  if(k==='BAT') st.bat=+v;
+  else if(k==='BIN') st.bin=Math.min(100,+v);
+  else if(k==='KG') st.kg=+v;
+  else if(k==='FULL'){ const f=v==='1'; if(f&&!st.full){navigator.vibrate?.([300,150,300]);toast('⚠️ Tong penuh!')} st.full=f; }
+  else if(k==='MOTOR') st.motor = v==='ON';
+  renderStatus();
+}
+
+/* ---------- Kawalan ---------- */
+$('#powerBtn').onclick=async()=>{ const want=!st.motor;
+  if(want&&st.full){toast('Tong penuh – kosongkan dulu');return}
+  if(await send(want?'ON':'OFF')){st.motor=want;renderStatus()} };
+$('#speed').oninput=e=>{st.speed=+e.target.value;renderStatus()};
+$('#speed').onchange=e=>send('SPD:'+st.speed);
+document.querySelectorAll('#dirSeg button').forEach(b=>b.onclick=async()=>{ if(await send('DIR:'+b.dataset.dir)){st.dir=b.dataset.dir;renderStatus()} });
+$('#btnEmpty').onclick=async()=>{ if(!st.mode){toast('Belum bersambung');return}
+  await send('TARE'); if(st.mode==='demo'){st.bin=0;st.full=false;} renderStatus(); toast('Paras tong direset'); };
+
+/* ---------- Bluetooth sebenar (Web Bluetooth) ---------- */
+const bleOK = 'bluetooth' in navigator;
+$('#bleNote').textContent = bleOK ? 'Pastikan Bluetooth & Lokasi telefon dihidupkan. Peranti ESP32 bernama "BrondolTrack".'
+  : '⚠️ Pelayar ini tidak menyokong Web Bluetooth (cth. iPhone Safari). Guna Chrome di Android, atau Mod Demo.';
+$('#btnConnect').onclick=async()=>{
+  if(st.mode==='ble'){ st.device?.gatt?.disconnect(); return; }
+  if(!bleOK){toast('Web Bluetooth tidak disokong di pelayar ini');return}
+  try{
+    log('Mencari peranti…');
+    const dev = await navigator.bluetooth.requestDevice({filters:[{services:[NUS_SERVICE]},{namePrefix:'Brondol'}],optionalServices:[NUS_SERVICE]});
+    dev.addEventListener('gattserverdisconnected',()=>{log('Sambungan terputus');st.mode=null;st.rx=null;st.motor=false;renderStatus();toast('Roller terputus')});
+    const server=await dev.gatt.connect(); const svc=await server.getPrimaryService(NUS_SERVICE);
+    st.rx=await svc.getCharacteristic(NUS_RX); const tx=await svc.getCharacteristic(NUS_TX);
+    let buf=''; tx.addEventListener('characteristicvaluechanged',e=>{buf+=new TextDecoder().decode(e.target.value);
+      const parts=buf.split(/\r?\n/); buf=parts.pop(); parts.forEach(handleIncoming); if(buf.length>40){handleIncoming(buf);buf=''} });
+    await tx.startNotifications();
+    st.device=dev; st.mode='ble'; log('Bersambung: '+(dev.name||dev.id)); toast('Bersambung ke '+(dev.name||'roller'));
+    renderStatus(); await send('SPD:'+st.speed); await send('DIR:'+st.dir); await send('STATUS');
+  }catch(e){ log('Ralat: '+e.message); if(e.name!=='NotFoundError')toast('Gagal sambung: '+e.message); }
+};
+
+/* ---------- Mod Demo / Simulasi ---------- */
+$('#demoToggle').onchange=e=>{ if(e.target.checked) startDemo(); else stopDemo(); };
+function startDemo(){
+  if(st.mode==='ble'){toast('Putuskan BLE dahulu');$('#demoToggle').checked=false;return}
+  st.mode='demo'; st.bat=st.bat??96; st.bin=st.bin||0; st.kg=st.kg||0; st.full=false;
+  log('Mod Demo dihidupkan (data simulasi)'); toast('Mod Demo: tiada perkakasan diperlukan');
+  st.sim=setInterval(simTick,1000); renderStatus();
+}
+function stopDemo(){ clearInterval(st.sim); st.sim=null; st.mode=null; st.motor=false; log('Mod Demo dimatikan'); renderStatus(); }
+function simCommand(cmd){ /* simulasi ESP32 membalas */
+  setTimeout(()=>{ if(cmd==='ON')handleIncoming('MOTOR:ON'); else if(cmd==='OFF')handleIncoming('MOTOR:OFF');
+    else if(cmd==='TARE'){handleIncoming('BIN:0');handleIncoming('FULL:0')}
+    else if(cmd==='STATUS'){handleIncoming('BAT:'+Math.round(st.bat))} },150);
+}
+function simTick(){
+  if(st.mode!=='demo')return;
+  if(st.motor){
+    const f=st.speed/100;
+    st.bat=Math.max(0,st.bat-(0.04+0.12*f));              // bateri susut ikut kelajuan
+    const dkg = st.dir==='F' ? (0.15+0.45*f)*(0.6+Math.random()*0.8) : 0; // kg/saat (dipercepat utk demo)
+    st.kg+=dkg; st.bin=Math.min(100,st.bin+dkg/BIN_CAPACITY_KG*100); // paras tong = kg / kapasiti
+    if(st.bin>=100&&!st.full){ handleIncoming('FULL:1'); st.motor=false; log('Motor dihentikan automatik (tong penuh)'); }
+    if(st.bat<=0){ st.motor=false; toast('Bateri habis'); }
+  } else { st.bat=Math.max(0,st.bat-0.005); }
+  renderStatus();
+}
+
+/* ---------- Sesi ---------- */
+$('#btnSessStart').onclick=()=>{
+  if(!st.mode){toast('Sambung roller atau hidupkan Mod Demo dulu');return}
+  st.sessStart=Date.now(); st.sessKg0=st.kg; $('#btnSessStart').disabled=true; $('#btnSessEnd').disabled=false;
+  st.sessTimer=setInterval(()=>{const s=Math.floor((Date.now()-st.sessStart)/1000);
+    $('#sessTimer').textContent=[s/3600,s%3600/60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')},500);
+  log('Sesi dimulakan'); toast('Sesi kutipan bermula');
+};
+$('#btnSessEnd').onclick=()=>{
+  clearInterval(st.sessTimer); const ms=Date.now()-st.sessStart; const kg=Math.max(0,st.kg-st.sessKg0);
+  $('#btnSessStart').disabled=false; $('#btnSessEnd').disabled=true; $('#sessTimer').textContent='00:00:00';
+  if(st.motor){send('OFF');st.motor=false;renderStatus()}
+  resetForm(); $('#fDate').value=toLocalInput(new Date(st.sessStart));
+  $('#fKg').value=kg.toFixed(2); $('#fMin').value=Math.max(1,Math.round(ms/60000));
+  $('#fNota').value=(st.mode==='demo'?'[Sesi Mod Demo] ':'')+'Direkod dari sesi roller';
+  show('s-rekod'); getGps(); toast('Lengkapkan blok & nama pekerja, kemudian Simpan');
+};
+
+/* ---------- Rekod (localStorage) ---------- */
+function load(){ try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]} }
+function save(r){ localStorage.setItem(KEY,JSON.stringify(r)); }
+function toLocalInput(d){ const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+function resetForm(){ $('#recForm').reset(); $('#fDate').value=toLocalInput(new Date()); $('#fGps').value=''; }
+function getGps(){
+  if(!navigator.geolocation){toast('GPS tidak disokong');return}
+  $('#fGps').value='Mencari lokasi…';
+  navigator.geolocation.getCurrentPosition(p=>{$('#fGps').value=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5)},
+    e=>{$('#fGps').value='';toast('GPS tidak tersedia: '+e.message)},{enableHighAccuracy:true,timeout:10000});
+}
+$('#btnGps').onclick=getGps;
+$('#recForm').onsubmit=e=>{
+  e.preventDefault();
+  const r={ id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    tarikh:new Date($('#fDate').value).toISOString(), blok:$('#fBlok').value.trim().toUpperCase(),
+    peringkat:$('#fPeringkat').value.trim(), pekerja:$('#fPekerja').value.trim(),
+    kg:+(+$('#fKg').value).toFixed(2), minit:+$('#fMin').value,
+    gps:/^-?\d/.test($('#fGps').value)?$('#fGps').value:'', nota:$('#fNota').value.trim(), contoh:false };
+  const all=load(); all.push(r); save(all); resetForm(); renderList(); toast('✅ Rekod disimpan');
+};
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderList(){
+  const all=load().sort((a,b)=>b.tarikh.localeCompare(a.tarikh));
+  $('#recCount').textContent=all.length;
+  $('#recList').innerHTML = all.length? all.map(r=>`<div class="item">
+     <div style="flex:1"><b>Blok ${esc(r.blok)}</b>${r.peringkat?' · '+esc(r.peringkat):''} ${r.contoh?'<span class="badge demo">CONTOH</span>':''}<br>
+     <span class="muted">${new Date(r.tarikh).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'})} · ${esc(r.pekerja)} · ${r.minit} min${r.gps?' · 📍':''}</span>
+     ${r.nota?`<br><span class="muted">${esc(r.nota)}</span>`:''}</div>
+     <div class="kg">${r.kg.toFixed(1)}<small style="font-size:11px"> kg</small></div>
+     <button class="del" data-id="${r.id}" aria-label="Padam">✕</button></div>`).join('')
+   : '<p class="muted">Tiada rekod lagi.</p>';
+  $('#recList').querySelectorAll('.del').forEach(b=>b.onclick=()=>{ if(confirm('Padam rekod ini?')){save(load().filter(r=>r.id!==b.dataset.id));renderList()} });
+  const uniq=k=>[...new Set(load().map(r=>r[k]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  $('#blokList').innerHTML=uniq('blok'); $('#peringkatList').innerHTML=uniq('peringkat'); $('#pekerjaList').innerHTML=uniq('pekerja');
+}
+
+/* ---------- Data contoh ---------- */
+function addSamples(){
+  const now=new Date(), d=(daysAgo,h,m)=>{const x=new Date(now);x.setDate(x.getDate()-daysAgo);x.setHours(h,m,0,0);return x.toISOString()};
+  const S=[ [0,8,15,'B12','Peringkat 2','Ahmad',42.5,55,'Kawasan rata, brondolan banyak'],
+            [0,10,5,'B14','Peringkat 2','Siti',35.2,48,'Banyak pelepah di laluan'],
+            [1,9,0,'B12','Peringkat 2','Ravi',38.8,50,''],
+            [2,8,30,'C03','Peringkat 3','Ahmad',51.0,62,'Selepas tuaian besar'],
+            [3,14,0,'B14','Peringkat 2','Siti',29.4,40,'Tanah lembap'],
+            [5,9,45,'C03','Peringkat 3','Ravi',44.1,58,''] ];
+  const all=load().filter(r=>!r.contoh);
+  S.forEach((s,i)=>all.push({id:'contoh'+i,tarikh:d(s[0],s[1],s[2]),blok:s[3],peringkat:s[4],pekerja:s[5],kg:s[6],minit:s[7],
+    gps:(2.2+i*0.003).toFixed(5)+', '+(102.45+i*0.002).toFixed(5),nota:("[CONTOH] "+s[8]).trim(),contoh:true}));
+  save(all);
+}
+if(!localStorage.getItem(KEY+'.init')){ addSamples(); localStorage.setItem(KEY+'.init','1'); }
+$('#btnClearSample').onclick=()=>{ save(load().filter(r=>!r.contoh)); renderDash(); toast('Rekod contoh dipadam'); };
+$('#btnAddSample').onclick=()=>{ addSamples(); renderDash(); toast('Rekod contoh ditambah'); };
+$('#btnClearAll').onclick=()=>{ if(confirm('Padam SEMUA rekod? Tindakan ini tidak boleh diundur.')){save([]);renderDash();toast('Semua rekod dipadam')} };
+
+/* ---------- Papan pemuka ---------- */
+function renderDash(){
+  const all=load(), now=new Date();
+  const sod=new Date(now); sod.setHours(0,0,0,0);
+  const sow=new Date(sod); sow.setDate(sow.getDate()-6); // 7 hari terakhir (termasuk hari ini)
+  const sum=a=>a.reduce((t,r)=>t+r.kg,0);
+  const today=all.filter(r=>new Date(r.tarikh)>=sod), week=all.filter(r=>new Date(r.tarikh)>=sow);
+  const mins=all.reduce((t,r)=>t+r.minit,0);
+  $('#dToday').textContent=sum(today).toFixed(1); $('#dWeek').textContent=sum(week).toFixed(1);
+  $('#dRate').textContent=mins?(sum(all)/(mins/60)).toFixed(1):'0'; $('#dCount').textContent=all.length;
+  const byBlok={}; all.forEach(r=>byBlok[r.blok]=(byBlok[r.blok]||0)+r.kg);
+  drawBar($('#chartBlok'),Object.entries(byBlok).sort((a,b)=>a[0].localeCompare(b[0])));
+  const byP={}; all.forEach(r=>{const p=byP[r.pekerja]||(byP[r.pekerja]={kg:0,m:0});p.kg+=r.kg;p.m+=r.minit});
+  $('#tblPekerja tbody').innerHTML=Object.entries(byP).sort((a,b)=>b[1].kg-a[1].kg)
+    .map(([n,p])=>`<tr><td>${esc(n)}</td><td>${p.kg.toFixed(1)}</td><td>${(p.kg/(p.m/60)).toFixed(1)}</td></tr>`).join('')||'<tr><td colspan=3 class="muted">Tiada data</td></tr>';
+}
+function drawBar(cv,data){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth||340, H=230; cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  const c=cv.getContext('2d'); c.scale(dpr,dpr); c.clearRect(0,0,W,H); c.font='12px system-ui,sans-serif';
+  if(!data.length){c.fillStyle='#5c6f62';c.textAlign='center';c.fillText('Tiada data',W/2,H/2);return}
+  const max=Math.max(...data.map(d=>d[1]))*1.15, L=34,B=28,T=12, bw=(W-L-10)/data.length;
+  c.strokeStyle='#e4e9e5'; c.fillStyle='#5c6f62'; c.textAlign='right';
+  for(let i=0;i<=4;i++){const y=T+(H-T-B)*i/4; c.beginPath();c.moveTo(L,y);c.lineTo(W-6,y);c.stroke(); c.fillText(Math.round(max*(1-i/4)),L-5,y+4)}
+  data.forEach(([k,v],i)=>{const h=(H-T-B)*v/max, x=L+i*bw+bw*0.18, w=bw*0.64, y=H-B-h;
+    const g=c.createLinearGradient(0,y,0,H-B); g.addColorStop(0,'#2a7444'); g.addColorStop(1,'#1f5a34'); c.fillStyle=g;
+    c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,[8,8,0,0]):c.rect(x,y,w,h); c.fill();
+    c.fillStyle='#f4c430'; c.fillRect(x,y,w,4);
+    c.fillStyle='#1c2a20'; c.textAlign='center'; c.font='bold 12px system-ui'; c.fillText(v.toFixed(1),x+w/2,y-5);
+    c.font='12px system-ui'; c.fillStyle='#5c6f62'; c.fillText(k,x+w/2,H-B+16)});
+}
+
+/* ---------- Eksport CSV ---------- */
+$('#btnCsv').onclick=()=>{
+  const all=load().sort((a,b)=>a.tarikh.localeCompare(b.tarikh)); if(!all.length){toast('Tiada rekod untuk dieksport');return}
+  const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const head=['Tarikh','Masa','Blok','Peringkat','Pekerja','Berat (kg)','Masa diambil (minit)','kg/jam','GPS','Nota','Contoh'];
+  const rows=all.map(r=>{const d=new Date(r.tarikh);return [d.toLocaleDateString('en-CA'),d.toTimeString().slice(0,5),r.blok,r.peringkat,r.pekerja,
+    r.kg.toFixed(2),r.minit,(r.kg/(r.minit/60)).toFixed(2),r.gps,r.nota,r.contoh?'Ya':'Tidak']});
+  const csv='\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='BrondolTrack_rekod_'+new Date().toLocaleDateString('en-CA')+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+  toast('CSV dieksport ('+all.length+' rekod)');
+};
+
+window.addEventListener('resize',()=>{ if($('#s-dash').classList.contains('active'))renderDash() });
+resetForm(); renderStatus(); renderList();
+</script>
+</body>
+</html>
