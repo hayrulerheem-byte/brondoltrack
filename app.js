@@ -1,14 +1,22 @@
 /* BrondolTrack – penjejak aktiviti pekerja, roller cage manual */
-/* versi: manual-v4-20261204 */
+/* versi: manual-v5-20261204 */
 (function () {
   'use strict';
 
-  const VERSION = 'manual-v4-20261204';
+  const VERSION = 'manual-v5-20261204';
 
   /* Harga rasmi MPOB, Oktober 2026, wilayah Selatan (pintu kilang).
      Sumber: https://bepi.mpob.gov.my/images/infografik/Harga_Panduan_BTS_MPOB.png
      RM 47.04 bagi setiap 1% OER × 19.50% OER = RM 917.28/tan. */
-  const MPOB = {
+    const NORM = {
+    luasBlokHa: 28,
+    luasKawasanHa: 112,
+    nisbahAll: 10,
+    nisbahHarvest: 27,
+    minUpahBulan: 1700,
+    minUpahHari6: 65.38
+  };
+const MPOB = {
     jenis: 'Harga Panduan BTS (FFB)',
     wilayah: 'Selatan',
     bulan: 'Oktober 2026',
@@ -27,11 +35,11 @@
   const $$ = s => Array.from(document.querySelectorAll(s));
 
   const KEY = {
-    pekerja: 'brondoltrack.pekerja.v3',
-    log: 'brondoltrack.log.v3',
-    gaji: 'brondoltrack.gaji.v3',
-    tetapan: 'brondoltrack.tetapan.v3',
-    sesi: 'brondoltrack.sesi.v3'
+    pekerja: 'brondoltrack.pekerja.v5',
+    log: 'brondoltrack.log.v5',
+    gaji: 'brondoltrack.gaji.v5',
+    tetapan: 'brondoltrack.tetapan.v5',
+    sesi: 'brondoltrack.sesi.v5'
   };
 
   const BULAN_MS = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
@@ -138,6 +146,9 @@
   function tetapanGet() {
     return Object.assign({
       ladang: '', blok: '', alamat: '',
+      luasBlokHa: NORM.luasBlokHa,
+      luasHa: NORM.luasKawasanHa,
+      nisbahHa: NORM.nisbahAll,
       mpobTan: MPOB.rmTan, mpobKg: MPOB.rmKg
     }, load(KEY.tetapan, {}));
   }
@@ -150,6 +161,35 @@
     return MPOB.rmKg;
   }
   function nilaiHasil(kg) { return (Number(kg) || 0) * kadarMpobKg(); }
+  function nPekerjaPanduan(luas, nisbah) {
+    const L = Number(luas) || 0;
+    const N = Number(nisbah) || 0;
+    if (L <= 0 || N <= 0) return 0;
+    return Math.max(1, Math.round(L / N));
+  }
+  function teksLuas(tet) {
+    const kawasan = Number(tet.luasHa);
+    const blok = Number(tet.luasBlokHa);
+    if (kawasan > 0 && blok > 0) return kawasan + ' ha (blok utama ' + blok + ' ha)';
+    if (kawasan > 0) return kawasan + ' ha';
+    if (blok > 0) return 'blok utama ' + blok + ' ha';
+    return '—';
+  }
+  function isiPanduanPekerja() {
+    const el = document.getElementById('panduanPekerja');
+    if (!el) return;
+    const luas = Number($('#tLuas') && $('#tLuas').value) || 0;
+    const nisbah = Number($('#tNisbah') && $('#tNisbah').value) || NORM.nisbahAll;
+    if (luas <= 0) {
+      el.textContent = 'Isi luas kawasan kerja untuk melihat panduan bilangan pekerja.';
+      return;
+    }
+    const all = nPekerjaPanduan(luas, nisbah);
+    const hc = nPekerjaPanduan(luas, NORM.nisbahHarvest);
+    el.textContent = 'Pekerja diperlukan (panduan): ' + all + ' orang keseluruhan ('
+      + luas + ' ha ÷ ' + nisbah + ' ha/orang). Kira-kira ' + hc
+      + ' orang penuai dan pengutip (27 ha/orang). Aplikasi ini menjejak pengutip buah gugur — biasanya 1–2 orang dalam kumpulan tuai bagi kawasan sebegitu, atau hingga 4 orang dalam kumpulan komersial yang lebih besar.';
+  }
   function workerById(id) { return pekerjaAll().find(w => w.id === id) || null; }
   function workerLabel(w) { return w ? (w.nama + ' (' + w.idPekerja + ')') : 'Pekerja dipadam'; }
   function getBonus(ym, pid) {
@@ -766,7 +806,8 @@
       ['No. rujukan', rujukan],
       ['Bulan laporan', label],
       ['Tarikh dijana', fmtTarikhMasa(now)],
-      ['Skop', skop]
+      ['Skop', skop],
+      ['Luas kawasan', teksLuas(tet)]
     ];
     meta.forEach((row, i) => {
       const col = i % 2;
@@ -778,7 +819,7 @@
       doc.setFont('helvetica', 'normal');
       doc.text(String(row[1]), x + 32, yy, { maxWidth: 56 });
     });
-    y += 16;
+    y += Math.ceil(meta.length / 2) * 6 + 4;
     const tetTan = Number(tet.mpobTan) > 0 ? Number(tet.mpobTan) : MPOB.rmTan;
     const tetKg = kadarMpobKg();
     doc.setFont('helvetica', 'italic');
@@ -976,42 +1017,29 @@
     ladang: 'Ladang Sri Jasin Sawit',
     blok: 'Peringkat 2, Blok 7B',
     alamat: 'Jasin, Melaka',
+    luasBlokHa: NORM.luasBlokHa,
+    luasHa: NORM.luasKawasanHa,
+    nisbahHa: NORM.nisbahAll,
     mpobTan: MPOB.rmTan,
     mpobKg: MPOB.rmKg
   };
 
   function muatDataPekerja(senyap) {
     if (!senyap && (pekerjaAll().length || logAll().length)) {
-      if (!confirm('Ganti pekerja dan log sedia ada dengan data yang disediakan (10 pekerja, rekod November–Disember 2026)?')) return null;
+      if (!confirm('Ganti pekerja dan log sedia ada dengan data yang disediakan (2 pengutip buah gugur, rekod November–Disember 2026)?')) return null;
     }
     save(KEY.tetapan, Object.assign({}, tetapanGet(), LADANG_SEDIA));
 
     const want = [
-      { id: 'w-pkj-001', nama: 'Muhammad Rizal bin Yusuf', idPekerja: 'PKJ-001', jenisGaji: 'harian', kadar: 85 },
-      { id: 'w-pkj-002', nama: 'Selvam a/l Muthusamy', idPekerja: 'PKJ-002', jenisGaji: 'harian', kadar: 85 },
-      { id: 'w-pkj-003', nama: 'Supriyanto', idPekerja: 'PKJ-003', jenisGaji: 'harian', kadar: 80 },
-      { id: 'w-pkj-004', nama: 'Siti Nuraini binti Hassan', idPekerja: 'PKJ-004', jenisGaji: 'harian', kadar: 80 },
-      { id: 'w-pkj-005', nama: 'Rajesh a/l Krishnan', idPekerja: 'PKJ-005', jenisGaji: 'harian', kadar: 90 },
-      { id: 'w-pkj-006', nama: 'Agus Setiawan', idPekerja: 'PKJ-006', jenisGaji: 'harian', kadar: 80 },
-      { id: 'w-pkj-007', nama: 'Mohd Faizal bin Omar', idPekerja: 'PKJ-007', jenisGaji: 'harian', kadar: 85 },
-      { id: 'w-pkj-008', nama: 'Letchumi a/p Velu', idPekerja: 'PKJ-008', jenisGaji: 'harian', kadar: 80 },
-      { id: 'w-pkj-009', nama: 'Joko Prasetyo', idPekerja: 'PKJ-009', jenisGaji: 'harian', kadar: 80 },
-      { id: 'w-pkj-010', nama: 'Nurul Huda binti Kamal', idPekerja: 'PKJ-010', jenisGaji: 'harian', kadar: 85 }
+      { id: 'w-pkj-001', nama: 'Muhammad Rizal bin Yusuf', idPekerja: 'PKJ-001', jenisGaji: 'harian', kadar: 80 },
+      { id: 'w-pkj-002', nama: 'Selvam a/l Muthusamy', idPekerja: 'PKJ-002', jenisGaji: 'harian', kadar: 75 }
     ];
     save(KEY.pekerja, want);
 
     const blocks = ['7A', '7B', '8A', '8B'];
     const skips = [
       d => d.getDay() === 0 || d.getDate() === 11,
-      d => d.getDay() === 0 || d.getDate() === 13 || d.getDate() === 27,
-      d => d.getDay() === 0 || d.getDay() === 6,
-      d => d.getDay() === 0 || d.getDate() === 18,
-      d => d.getDay() === 0 || d.getDate() === 6,
-      d => d.getDay() === 0 || d.getDay() === 6 || d.getDate() === 20,
-      d => d.getDay() === 0 || d.getDate() === 25,
-      d => d.getDay() === 0 || d.getDay() === 6,
-      d => d.getDay() === 0 || d.getDate() === 4 || d.getDate() === 19,
-      d => d.getDay() === 0 || d.getDate() === 16
+      d => d.getDay() === 0 || d.getDate() === 13 || d.getDate() === 27
     ];
     const logs = [];
     function maybeLog(y, m, d, w, idx) {
@@ -1019,10 +1047,11 @@
       if (dt.getMonth() !== m - 1) return;
       if (skips[idx](dt)) return;
       const tarikh = hariISO(dt);
-      const seed = d * 3 + idx * 17 + m * 5;
-      const kg = Math.round((42 + (seed % 38) + (idx % 4) * 3) * 10) / 10;
+      const seed = d * 5 + idx * 19 + m * 3;
+      // 145–210 kg/hari: near published manual output, limited by fruit available on 112 ha
+      const kg = Math.round(145 + (seed % 58) + idx * 6);
       const jam = [6.5, 7, 7.5, 8, 8][seed % 5];
-      const beg = Math.max(1, Math.round(kg / 22));
+      const beg = Math.max(1, Math.round(kg / 20));
       const blok = blocks[(d + idx) % blocks.length];
       logs.push({
         id: 'log-' + w.idPekerja + '-' + tarikh,
@@ -1045,10 +1074,7 @@
     const g = {};
     g['2026-11'] = {
       'w-pkj-001': { bonus: 40 },
-      'w-pkj-002': { bonus: 30 },
-      'w-pkj-005': { bonus: 50 },
-      'w-pkj-007': { bonus: 20 },
-      'w-pkj-010': { bonus: 25 }
+      'w-pkj-002': { bonus: 30 }
     };
     save(KEY.gaji, g);
 
@@ -1072,9 +1098,13 @@
     if ($('#tLadang')) $('#tLadang').value = t.ladang || '';
     if ($('#tBlok')) $('#tBlok').value = t.blok || '';
     if ($('#tAlamat')) $('#tAlamat').value = t.alamat || '';
+    if ($('#tLuasBlok')) $('#tLuasBlok').value = (t.luasBlokHa != null ? t.luasBlokHa : NORM.luasBlokHa);
+    if ($('#tLuas')) $('#tLuas').value = (t.luasHa != null ? t.luasHa : NORM.luasKawasanHa);
+    if ($('#tNisbah')) $('#tNisbah').value = (t.nisbahHa != null ? t.nisbahHa : NORM.nisbahAll);
     if ($('#tMpobTan')) $('#tMpobTan').value = (t.mpobTan != null ? t.mpobTan : MPOB.rmTan);
     if ($('#tMpobKg')) $('#tMpobKg').value = (t.mpobKg != null ? t.mpobKg : MPOB.rmKg);
     isiKadarMpobNota();
+    isiPanduanPekerja();
   }
 
   /* ---------- Init & events ---------- */
@@ -1096,7 +1126,7 @@
       jenisGaji = b.dataset.jenis;
       $$('#jenisSeg button').forEach(x => x.classList.toggle('sel', x === b));
       $('#pKadarLabel').textContent = jenisGaji === 'harian' ? 'Upah harian (RM/hari)' : 'Kadar (RM/kg)';
-      $('#pKadar').placeholder = jenisGaji === 'harian' ? '85' : '0.45';
+      $('#pKadar').placeholder = jenisGaji === 'harian' ? '75' : '0.30';
     }));
 
     $('#pForm').addEventListener('submit', e => {
@@ -1262,10 +1292,14 @@
         ladang: $('#tLadang').value.trim(),
         blok: $('#tBlok').value.trim(),
         alamat: $('#tAlamat').value.trim(),
+        luasBlokHa: Number($('#tLuasBlok') && $('#tLuasBlok').value) || 0,
+        luasHa: Number($('#tLuas') && $('#tLuas').value) || 0,
+        nisbahHa: Number($('#tNisbah') && $('#tNisbah').value) || NORM.nisbahAll,
         mpobTan: tan,
         mpobKg: kg
       });
       isiKadarMpobNota();
+      isiPanduanPekerja();
       renderDash();
       toast('Tetapan ladang disimpan');
     });
@@ -1278,6 +1312,9 @@
       const kg = Number($('#tMpobKg').value) || 0;
       if ($('#tMpobTan')) $('#tMpobTan').value = kg ? (kg * 1000) : '';
       isiKadarMpobNota();
+    });
+    ['#tLuas', '#tNisbah', '#tLuasBlok'].forEach(s => {
+      if ($(s)) $(s).addEventListener('input', isiPanduanPekerja);
     });
     $('#btnMuatData').addEventListener('click', () => muatDataPekerja(false));
     $('#btnClearAll').addEventListener('click', () => {

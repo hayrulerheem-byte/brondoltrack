@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BrondolTrack">
 <meta name="application-name" content="BrondolTrack">
-<meta name="brondoltrack-version" content="manual-v4-20261204">
+<meta name="brondoltrack-version" content="manual-v5-20261204">
 <meta name="description" content="Penjejak aktiviti pekerja untuk kutipan buah gugur / biji lerai dengan roller cage manual.">
 <title>BrondolTrack – Penjejak Aktiviti Pekerja</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -102,7 +102,7 @@ ol.steps li,ul.tips li{margin:0 0 8px}
 </style>
 </head>
 <body>
-<!-- brondoltrack-manual-v4-20261204 -->
+<!-- brondoltrack-manual-v5-20261204 -->
 <header>
   <div class="logo">🌴</div>
   <div>
@@ -335,7 +335,7 @@ ol.steps li,ul.tips li{margin:0 0 8px}
     <h2>ℹ️ Tentang BrondolTrack</h2>
     <p>BrondolTrack ialah aplikasi rakan lapangan untuk <b>kutipan buah gugur / biji lerai</b> menggunakan roller cage yang ditolak dengan tangan — tanpa motor, sensor atau Bluetooth.</p>
     <p>Aplikasi ini menjejak aktiviti <b>setiap pekerja</b>: log harian, ringkasan mingguan, prestasi bulanan, pengiraan gaji, dan laporan PDF untuk audit ladang.</p>
-    <p class="muted">Data disimpan dalam telefon (localStorage) sahaja. Boleh digunakan tanpa internet selepas lawatan pertama. Versi <span id="appVersion">manual-v4-20261204</span>.</p>
+    <p class="muted">Data disimpan dalam telefon (localStorage) sahaja. Boleh digunakan tanpa internet selepas lawatan pertama. Versi <span id="appVersion">manual-v5-20261204</span>.</p>
   </div>
 
   <div class="card">
@@ -347,6 +347,21 @@ ol.steps li,ul.tips li{margin:0 0 8px}
     <input id="tBlok" placeholder="Peringkat 2, Blok 7B">
     <label for="tAlamat">Alamat (pilihan)</label>
     <input id="tAlamat" placeholder="Jasin, Melaka">
+    <div class="row">
+      <div>
+        <label for="tLuasBlok">Luas blok utama (ha)</label>
+        <input type="number" id="tLuasBlok" step="0.1" min="0" inputmode="decimal" placeholder="28">
+      </div>
+      <div>
+        <label for="tLuas">Luas kawasan kerja (ha)</label>
+        <input type="number" id="tLuas" step="0.1" min="0" inputmode="decimal" placeholder="112">
+      </div>
+    </div>
+    <p class="muted">Blok ladang biasanya sekitar 25–30 ha. Untuk Peringkat 2 (Blok 7A, 7B, 8A, 8B), 4 × 28 ha = 112 ha.</p>
+    <label for="tNisbah">Nisbah tanah : pekerja (ha/orang)</label>
+    <input type="number" id="tNisbah" step="0.1" min="0.1" inputmode="decimal" placeholder="10">
+    <p id="panduanPekerja" style="margin:8px 0 0;padding:10px 12px;background:#e8f3ea;border-radius:12px;color:#1c2a20"></p>
+    <p class="muted">Nisbah lalai 10 ha/orang ialah panduan keseluruhan ladang (MPOB). 8 ha/orang digunakan kerajaan untuk pekerja asing. Bagi penuai dan pengutip sahaja, kira-kira 26–28 ha/orang.</p>
     <hr style="border:0;border-top:1px solid #edf1ee;margin:16px 0">
     <h2 style="margin-top:0">Kadar nilai hasil (MPOB)</h2>
     <p class="muted" id="mpobNota">Kadar berdasarkan harga MPOB Harga Panduan BTS (FFB), wilayah Selatan, Oktober 2026: RM 917.28/tan = RM 0.91728/kg.</p>
@@ -409,7 +424,7 @@ ol.steps li,ul.tips li{margin:0 0 8px}
 
   <div class="card">
     <h2>👷 Muat data pekerja</h2>
-    <p class="muted">Muatkan senarai 10 pekerja (ID PKJ-001 hingga PKJ-010) bersama rekod kutipan November–Disember 2026. Rekod boleh disunting atau dipadam.</p>
+    <p class="muted">Muatkan 2 pengutip buah gugur untuk Peringkat 2 (kawasan kerja kira-kira 112 ha) bersama rekod November–Disember 2026. Rekod boleh disunting atau dipadam.</p>
     <button class="btn ghost" type="button" id="btnMuatData">📥 Muat Data Pekerja</button>
     <div style="height:8px"></div>
     <button class="btn r" type="button" id="btnClearAll">🗑️ Padam SEMUA data</button>
