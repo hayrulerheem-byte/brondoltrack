@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BrondolTrack">
 <meta name="application-name" content="BrondolTrack">
-<meta name="brondoltrack-version" content="manual-v3-20261204">
-<meta name="description" content="Penjejak aktiviti pekerja untuk kutipan brondolan dengan roller cage manual.">
+<meta name="brondoltrack-version" content="manual-v4-20261204">
+<meta name="description" content="Penjejak aktiviti pekerja untuk kutipan buah gugur / biji lerai dengan roller cage manual.">
 <title>BrondolTrack – Penjejak Aktiviti Pekerja</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -36,7 +36,7 @@ main{padding:14px;max-width:560px;margin:0 auto}
 .card h2{font-size:16px;margin:0 0 10px;color:var(--g8);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--y);color:var(--g9)}
 .badge.grey{background:#e4e9e5;color:var(--mut)}
-.badge.demo{background:#ffe1cc;color:#8a3b0b}
+.badge.note{background:#ffe1cc;color:#8a3b0b}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;background:var(--g8);color:#fff;transition:transform .08s,filter .15s}
 .btn:active{transform:scale(.97)}
 .btn.y{background:var(--y);color:var(--g9)}
@@ -102,12 +102,12 @@ ol.steps li,ul.tips li{margin:0 0 8px}
 </style>
 </head>
 <body>
-<!-- brondoltrack-manual-v3-20261204 -->
+<!-- brondoltrack-manual-v4-20261204 -->
 <header>
   <div class="logo">🌴</div>
   <div>
     <h1>BrondolTrack</h1>
-    <small>Penjejak aktiviti · Roller cage manual</small>
+    <small>Penjejak aktiviti · Buah gugur / biji lerai</small>
   </div>
   <div id="connPill" class="conn">Sedia</div>
 </header>
@@ -117,20 +117,11 @@ ol.steps li,ul.tips li{margin:0 0 8px}
 <section id="s-log" class="screen active">
   <div class="card" id="sessCard">
     <h2>⏱️ Sesi lapangan <span class="badge grey">Pilihan</span></h2>
-    <p class="muted" style="margin-top:0">Guna pemasa dan GPS jika mahu; log harian boleh diisi tanpa sesi.</p>
+    <p class="muted" style="margin-top:0">Guna pemasa jika mahu. Log harian boleh juga diisi terus, dengan jam bekerja atau masa mula &amp; tamat.</p>
     <label for="sessPekerja">Pekerja untuk sesi ini</label>
     <select id="sessPekerja"></select>
-    <div class="switch" style="margin-top:10px">
-      <div><b>Jejak GPS</b><div class="muted">Lokasi dan jarak (pilihan)</div></div>
-      <input type="checkbox" id="gpsToggle" aria-label="Jejak GPS">
-    </div>
     <div class="timer" id="sessTimer">00:00:00</div>
-    <div class="grid2" id="liveStats" style="margin-bottom:10px">
-      <div class="stat"><b id="liveJarak">—</b><span>jarak</span></div>
-      <div class="stat"><b id="liveBeg">0</b><span>beg / tong</span></div>
-    </div>
-    <p class="muted" id="liveGps" style="margin:0 0 10px">GPS tidak dijejaki</p>
-    <canvas id="routeCanvas" height="120" class="hidden"></canvas>
+    <div class="stat" style="margin-bottom:10px"><b id="liveBeg">0</b><span>beg / tong dalam sesi ini</span></div>
     <div class="row">
       <button class="btn y" id="btnSessStart">▶ Mula sesi</button>
       <button class="btn o" id="btnSessEnd" disabled>■ Tamat sesi</button>
@@ -152,14 +143,15 @@ ol.steps li,ul.tips li{margin:0 0 8px}
         </div>
         <div>
           <label for="lBlok">Blok</label>
-          <input id="lBlok" placeholder="cth. B12" list="blokList">
+          <input id="lBlok" placeholder="B12" list="blokList">
         </div>
       </div>
       <datalist id="blokList"></datalist>
       <div class="row">
         <div>
-          <label for="lKg">Brondolan (kg)</label>
+          <label for="lKg">Hasil kutipan (kg)</label>
           <input type="number" id="lKg" step="0.01" min="0" inputmode="decimal" required>
+          <p class="muted" style="margin:4px 0 0">Buah gugur / biji lerai, dalam kilogram.</p>
         </div>
         <div>
           <label for="lBeg">Beg / tong</label>
@@ -173,7 +165,7 @@ ol.steps li,ul.tips li{margin:0 0 8px}
       </div>
       <div id="lJamWrap">
         <label for="lJam">Jam bekerja</label>
-        <input type="number" id="lJam" step="0.25" min="0" inputmode="decimal" placeholder="cth. 7.5">
+        <input type="number" id="lJam" step="0.25" min="0" inputmode="decimal" placeholder="7.5">
       </div>
       <div id="lWaktuWrap" class="hidden">
         <div class="row">
@@ -188,9 +180,8 @@ ol.steps li,ul.tips li{margin:0 0 8px}
         </div>
       </div>
       <label for="lNota">Nota</label>
-      <textarea id="lNota" placeholder="cth. Kawasan berlumpur, banyak pelepah"></textarea>
-      <p class="muted hidden" id="lGpsNote"></p>
-      <div style="height:12px"></div>
+      <textarea id="lNota" placeholder="Kawasan berlumpur, banyak pelepah"></textarea>
+            <div style="height:12px"></div>
       <button class="btn" type="submit" id="btnSimpanLog">💾 Simpan log</button>
       <div style="height:8px"></div>
       <button class="btn ghost hidden" type="button" id="btnBatalEdit">Batal sunting</button>
@@ -222,16 +213,16 @@ ol.steps li,ul.tips li{margin:0 0 8px}
     <form id="pForm" autocomplete="off">
       <input type="hidden" id="pId">
       <label for="pNama">Nama penuh</label>
-      <input id="pNama" required placeholder="cth. Ahmad bin Hassan">
+      <input id="pNama" required placeholder="Ahmad bin Hassan">
       <label for="pKod">ID / No. pekerja</label>
-      <input id="pKod" required placeholder="cth. P01">
+      <input id="pKod" required placeholder="PKJ-011">
       <label>Jenis upah</label>
       <div class="seg" id="jenisSeg">
         <button type="button" data-jenis="kg" class="sel">Kadar RM/kg</button>
         <button type="button" data-jenis="harian">Upah harian</button>
       </div>
       <label for="pKadar" id="pKadarLabel">Kadar (RM/kg)</label>
-      <input type="number" id="pKadar" step="0.01" min="0" inputmode="decimal" required placeholder="cth. 0.45">
+      <input type="number" id="pKadar" step="0.01" min="0" inputmode="decimal" required placeholder="0.45">
       <div style="height:12px"></div>
       <button class="btn" type="submit">💾 Simpan pekerja</button>
       <div style="height:8px"></div>
@@ -300,8 +291,8 @@ ol.steps li,ul.tips li{margin:0 0 8px}
       <h2>💰 Pengiraan gaji bulanan</h2>
       <label for="fBulanGaji">Bulan</label>
       <input type="month" id="fBulanGaji">
-      <p class="muted">Gaji kasar = (kg × kadar) atau (hari bekerja × upah harian). Bonus boleh diisi di bawah.</p>
-      <div class="stat" style="margin-top:8px"><b id="gajiTotal">RM 0.00</b><span>jumlah gaji bulan ini</span></div>
+      <p class="muted">Upah pekerja = (hari × upah harian) atau (kg × kadar upah). Nilai hasil = kg × kadar MPOB (harga rujukan BTS, bukan upah). Bonus boleh diisi di bawah.</p>
+      <div class="stat" style="margin-top:8px"><b id="gajiTotal">RM 0.00</b><span>jumlah upah + bonus bulan ini</span></div>
     </div>
     <div class="card">
       <h2>Jadual gaji</h2>
@@ -342,20 +333,34 @@ ol.steps li,ul.tips li{margin:0 0 8px}
 <section id="s-info" class="screen">
   <div class="card">
     <h2>ℹ️ Tentang BrondolTrack</h2>
-    <p>BrondolTrack ialah aplikasi rakan lapangan untuk <b>pengutip brondolan jenis roller cage yang digunakan secara manual</b> — ditolak dengan tangan, tanpa motor, sensor atau Bluetooth.</p>
+    <p>BrondolTrack ialah aplikasi rakan lapangan untuk <b>kutipan buah gugur / biji lerai</b> menggunakan roller cage yang ditolak dengan tangan — tanpa motor, sensor atau Bluetooth.</p>
     <p>Aplikasi ini menjejak aktiviti <b>setiap pekerja</b>: log harian, ringkasan mingguan, prestasi bulanan, pengiraan gaji, dan laporan PDF untuk audit ladang.</p>
-    <p class="muted">Data disimpan dalam telefon (localStorage) sahaja. Boleh digunakan tanpa internet selepas lawatan pertama. Versi <span id="appVersion">manual-v3-20261204</span>.</p>
+    <p class="muted">Data disimpan dalam telefon (localStorage) sahaja. Boleh digunakan tanpa internet selepas lawatan pertama. Versi <span id="appVersion">manual-v4-20261204</span>.</p>
   </div>
 
   <div class="card">
     <h2>⚙️ Tetapan ladang</h2>
     <p class="muted">Maklumat ini dipaparkan pada pengepala laporan PDF.</p>
     <label for="tLadang">Nama ladang / estet</label>
-    <input id="tLadang" placeholder="cth. Ladang Sungai Simpang">
+    <input id="tLadang" placeholder="Ladang Sri Jasin Sawit">
     <label for="tBlok">Bahagian / blok utama</label>
-    <input id="tBlok" placeholder="cth. Bahagian A">
+    <input id="tBlok" placeholder="Peringkat 2, Blok 7B">
     <label for="tAlamat">Alamat (pilihan)</label>
-    <input id="tAlamat" placeholder="cth. Jasin, Melaka">
+    <input id="tAlamat" placeholder="Jasin, Melaka">
+    <hr style="border:0;border-top:1px solid #edf1ee;margin:16px 0">
+    <h2 style="margin-top:0">Kadar nilai hasil (MPOB)</h2>
+    <p class="muted" id="mpobNota">Kadar berdasarkan harga MPOB Harga Panduan BTS (FFB), wilayah Selatan, Oktober 2026: RM 917.28/tan = RM 0.91728/kg.</p>
+    <div class="row">
+      <div>
+        <label for="tMpobTan">Harga (RM/tan)</label>
+        <input type="number" id="tMpobTan" step="0.01" min="0" inputmode="decimal">
+      </div>
+      <div>
+        <label for="tMpobKg">Bersamaan (RM/kg)</label>
+        <input type="number" id="tMpobKg" step="0.00001" min="0" inputmode="decimal">
+      </div>
+    </div>
+    <p class="muted">Ini ialah harga rujukan jualan BTS di pintu kilang (nilai hasil), <b>bukan</b> upah pekerja. Upah ditetapkan pada skrin Pekerja. Anda boleh pinda angka jika ladang menggunakan kadar lain.</p>
     <div style="height:12px"></div>
     <button class="btn" type="button" id="btnSaveTetapan">💾 Simpan tetapan</button>
   </div>
@@ -364,10 +369,10 @@ ol.steps li,ul.tips li{margin:0 0 8px}
     <h2>🛠️ Cara guna roller cage manual</h2>
     <ol class="steps">
       <li>Periksa roller cage sebelum mula: gelang wayar rapat, pemegang kukuh, beg atau tong sedia.</li>
-      <li>Tolak cage di sepanjang baris pokok sawit. Gelang wayar akan mengutip brondolan di permukaan tanah.</li>
+      <li>Tolak cage di sepanjang baris pokok sawit. Gelang wayar akan mengutip buah gugur / biji lerai di permukaan tanah.</li>
       <li>Angkat sedikit pemegang apabila menyeberangi parit, pelepah atau tanah tidak rata.</li>
       <li>Apabila cage atau tong hampir penuh, kosongkan ke dalam beg atau tong kutipan. Jangan muatkan berlebihan.</li>
-      <li>Catat kg, bilangan beg, blok dan masa kerja setiap pekerja dalam log harian.</li>
+      <li>Catat hasil kutipan (kg), bilangan beg, blok dan masa kerja setiap pekerja dalam log harian.</li>
       <li>Pada akhir bulan, semak prestasi, kira gaji, dan jana laporan PDF untuk pengurusan ladang.</li>
     </ol>
   </div>
@@ -403,9 +408,9 @@ ol.steps li,ul.tips li{margin:0 0 8px}
   </div>
 
   <div class="card">
-    <h2>🧪 Data contoh &amp; tetapan semula</h2>
-    <p class="muted">Data contoh berguna untuk pembentangan. Ia akan menambah 3 pekerja dan log November–Disember 2026 jika belum wujud.</p>
-    <button class="btn ghost" type="button" id="btnContoh">➕ Tambah data contoh</button>
+    <h2>👷 Muat data pekerja</h2>
+    <p class="muted">Muatkan senarai 10 pekerja (ID PKJ-001 hingga PKJ-010) bersama rekod kutipan November–Disember 2026. Rekod boleh disunting atau dipadam.</p>
+    <button class="btn ghost" type="button" id="btnMuatData">📥 Muat Data Pekerja</button>
     <div style="height:8px"></div>
     <button class="btn r" type="button" id="btnClearAll">🗑️ Padam SEMUA data</button>
   </div>

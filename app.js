@@ -1,9 +1,28 @@
 /* BrondolTrack – penjejak aktiviti pekerja, roller cage manual */
-/* versi: manual-v3-20261204 */
+/* versi: manual-v4-20261204 */
 (function () {
   'use strict';
 
-  const VERSION = 'manual-v3-20261204';
+  const VERSION = 'manual-v4-20261204';
+
+  /* Harga rasmi MPOB, Oktober 2026, wilayah Selatan (pintu kilang).
+     Sumber: https://bepi.mpob.gov.my/images/infografik/Harga_Panduan_BTS_MPOB.png
+     RM 47.04 bagi setiap 1% OER × 19.50% OER = RM 917.28/tan. */
+  const MPOB = {
+    jenis: 'Harga Panduan BTS (FFB)',
+    wilayah: 'Selatan',
+    bulan: 'Oktober 2026',
+    rmPerOer: 47.04,
+    oer: 19.50,
+    rmTan: 917.28,
+    rmKg: 0.91728,
+    sumber: 'https://bepi.mpob.gov.my/images/infografik/Harga_Panduan_BTS_MPOB.png'
+  };
+  function mpobTeks(tan, kg) {
+    tan = Number(tan); kg = Number(kg);
+    return 'Kadar berdasarkan harga MPOB ' + MPOB.jenis + ', wilayah ' + MPOB.wilayah + ', ' + MPOB.bulan +
+      ': RM ' + tan.toFixed(2) + '/tan = RM ' + kg.toFixed(5).replace(/0+$/,'').replace(/\.$/,'') + '/kg';
+  }
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
 
@@ -26,15 +45,8 @@
     running: false,
     mula: null,
     pekerjaId: '',
-    gpsOn: false,
-    watchId: null,
     timer: null,
-    beg: 0,
-    jarakM: 0,
-    laluan: [],
-    gpsMula: null,
-    gpsAkhir: null,
-    acc: null
+    beg: 0
   };
 
   function uid() {
@@ -79,11 +91,6 @@
   function rm(n) {
     return 'RM ' + (Number(n) || 0).toLocaleString('ms-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
-  function fmtJarak(m) {
-    if (m == null || !isFinite(m)) return '—';
-    if (m < 1000) return Math.round(m) + ' m';
-    return (m / 1000).toFixed(2) + ' km';
-  }
   function jamAntara(mula, tamat) {
     if (!mula || !tamat) return 0;
     const [h1, m1] = mula.split(':').map(Number);
@@ -111,14 +118,6 @@
     const end = y + '-' + pad(m) + '-' + pad(last);
     return { start, end, y, m, label: BULAN_MS[m - 1] + ' ' + y };
   }
-  function haversine(a, b) {
-    const R = 6371000;
-    const toRad = d => d * Math.PI / 180;
-    const dLat = toRad(b.lat - a.lat);
-    const dLon = toRad(b.lng - a.lng);
-    const s = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(s));
-  }
   function csvQ(v) {
     v = String(v ?? '');
     return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
@@ -137,8 +136,20 @@
   function logAll() { return load(KEY.log, []); }
   function gajiAll() { return load(KEY.gaji, {}); }
   function tetapanGet() {
-    return Object.assign({ ladang: '', blok: '', alamat: '' }, load(KEY.tetapan, {}));
+    return Object.assign({
+      ladang: '', blok: '', alamat: '',
+      mpobTan: MPOB.rmTan, mpobKg: MPOB.rmKg
+    }, load(KEY.tetapan, {}));
   }
+  function kadarMpobKg() {
+    const t = tetapanGet();
+    const kg = Number(t.mpobKg);
+    if (kg > 0) return kg;
+    const tan = Number(t.mpobTan);
+    if (tan > 0) return tan / 1000;
+    return MPOB.rmKg;
+  }
+  function nilaiHasil(kg) { return (Number(kg) || 0) * kadarMpobKg(); }
   function workerById(id) { return pekerjaAll().find(w => w.id === id) || null; }
   function workerLabel(w) { return w ? (w.nama + ' (' + w.idPekerja + ')') : 'Pekerja dipadam'; }
   function getBonus(ym, pid) {
@@ -239,7 +250,7 @@
     jenisGaji = 'kg';
     $$('#jenisSeg button').forEach(b => b.classList.toggle('sel', b.dataset.jenis === 'kg'));
     $('#pKadarLabel').textContent = 'Kadar (RM/kg)';
-    $('#pKadar').placeholder = 'cth. 0.45';
+    $('#pKadar').placeholder = '0.45';
     $('#pFormTitle').textContent = '👷 Tambah pekerja';
     $('#btnBatalP').classList.add('hidden');
   }
@@ -278,8 +289,6 @@
     $$('#caraSeg button').forEach(b => b.classList.toggle('sel', b.dataset.cara === 'jam'));
     $('#lJamWrap').classList.remove('hidden');
     $('#lWaktuWrap').classList.add('hidden');
-    $('#lGpsNote').classList.add('hidden');
-    $('#lGpsNote').textContent = '';
     $('#btnBatalEdit').classList.add('hidden');
     $('#btnSimpanLog').textContent = '💾 Simpan log';
     fillBlokList();
@@ -347,10 +356,6 @@
     $('#lMula').value = l.masaMula || '';
     $('#lTamat').value = l.masaTamat || '';
     $('#lNota').value = l.nota || '';
-    if (l.gpsMula || l.jarakM) {
-      $('#lGpsNote').classList.remove('hidden');
-      $('#lGpsNote').textContent = 'GPS: ' + (l.gpsMula || '—') + (l.jarakM ? ' · ' + fmtJarak(l.jarakM) : '');
-    }
     $('#btnBatalEdit').classList.remove('hidden');
     $('#btnSimpanLog').textContent = '💾 Kemaskini log';
     show('s-log');
@@ -361,100 +366,12 @@
   function persistSesi() {
     const copy = Object.assign({}, sesi);
     delete copy.timer;
-    delete copy.watchId;
     save(KEY.sesi, copy);
   }
 
   function fmtTimer(ms) {
     const s = Math.max(0, Math.floor(ms / 1000));
     return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60);
-  }
-
-  function stopWatch() {
-    if (sesi.watchId != null && navigator.geolocation) {
-      navigator.geolocation.clearWatch(sesi.watchId);
-    }
-    sesi.watchId = null;
-  }
-
-  function startWatch() {
-    stopWatch();
-    if (!sesi.gpsOn || !navigator.geolocation) return;
-    sesi.watchId = navigator.geolocation.watchPosition(onPos, onPosErr, {
-      enableHighAccuracy: true,
-      maximumAge: 2000,
-      timeout: 15000
-    });
-  }
-
-  function onPos(p) {
-    const lat = p.coords.latitude, lng = p.coords.longitude;
-    const acc = p.coords.accuracy;
-    sesi.acc = acc;
-    const pt = { lat, lng, t: Date.now() };
-    const gps = lat.toFixed(5) + ', ' + lng.toFixed(5);
-    if (!sesi.gpsMula) sesi.gpsMula = gps;
-    sesi.gpsAkhir = gps;
-    if (sesi.laluan.length) {
-      const prev = sesi.laluan[sesi.laluan.length - 1];
-      const d = haversine(prev, pt);
-      const dt = (pt.t - prev.t) / 1000;
-      if (d >= 1 && !(dt > 0 && d / dt > 8)) {
-        sesi.jarakM += d;
-        sesi.laluan.push(pt);
-      }
-    } else {
-      sesi.laluan.push(pt);
-    }
-    if (sesi.laluan.length > 400) {
-      sesi.laluan = sesi.laluan.filter((_, i, a) => i === 0 || i === a.length - 1 || i % 2 === 0);
-    }
-    persistSesi();
-    renderSesi();
-  }
-  function onPosErr(e) {
-    const el = $('#liveGps');
-    if (el) el.textContent = 'GPS tidak tersedia: ' + (e.message || 'ditolak atau gagal');
-  }
-
-  function drawRoute() {
-    const cnv = $('#routeCanvas');
-    if (!cnv) return;
-    const pts = sesi.laluan;
-    if (!sesi.running || pts.length < 2) {
-      cnv.classList.add('hidden');
-      return;
-    }
-    cnv.classList.remove('hidden');
-    const w = cnv.width = cnv.clientWidth || 300;
-    const h = cnv.height = 120;
-    const ctx = cnv.getContext('2d');
-    ctx.clearRect(0, 0, w, h);
-    const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng);
-    const minLa = Math.min(...lats), maxLa = Math.max(...lats);
-    const minLo = Math.min(...lngs), maxLo = Math.max(...lngs);
-    const padX = 12, padY = 12;
-    const spanLa = Math.max(maxLa - minLa, 0.00001);
-    const spanLo = Math.max(maxLo - minLo, 0.00001);
-    const xy = p => [
-      padX + (p.lng - minLo) / spanLo * (w - padX * 2),
-      h - padY - (p.lat - minLa) / spanLa * (h - padY * 2)
-    ];
-    ctx.strokeStyle = '#2a7444';
-    ctx.lineWidth = 2.5;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    pts.forEach((p, i) => {
-      const [x, y] = xy(p);
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-    const [x0, y0] = xy(pts[0]);
-    const [x1, y1] = xy(pts[pts.length - 1]);
-    ctx.fillStyle = '#1f5a34';
-    ctx.beginPath(); ctx.arc(x0, y0, 4, 0, 7); ctx.fill();
-    ctx.fillStyle = '#e0661f';
-    ctx.beginPath(); ctx.arc(x1, y1, 4, 0, 7); ctx.fill();
   }
 
   function renderSesi() {
@@ -465,7 +382,6 @@
       $('#btnSessStart').disabled = true;
       $('#btnSessEnd').disabled = false;
       $('#sessPekerja').disabled = true;
-      $('#gpsToggle').disabled = true;
       $('#sessTimer').textContent = fmtTimer(Date.now() - sesi.mula);
     } else {
       pill.textContent = 'Sedia';
@@ -473,23 +389,10 @@
       $('#btnSessStart').disabled = false;
       $('#btnSessEnd').disabled = true;
       $('#sessPekerja').disabled = false;
-      $('#gpsToggle').disabled = false;
       $('#sessTimer').textContent = '00:00:00';
     }
     $('#liveBeg').textContent = sesi.running ? sesi.beg : 0;
-    $('#liveJarak').textContent = sesi.running && sesi.gpsOn ? fmtJarak(sesi.jarakM) : '—';
-    if (!sesi.running) {
-      $('#liveGps').textContent = 'GPS tidak dijejaki';
-    } else if (!sesi.gpsOn) {
-      $('#liveGps').textContent = 'GPS dimatikan untuk sesi ini';
-    } else if (sesi.gpsAkhir) {
-      $('#liveGps').textContent = 'Lokasi: ' + sesi.gpsAkhir + (sesi.acc ? ' · ketepatan ±' + Math.round(sesi.acc) + ' m' : '');
-    } else {
-      $('#liveGps').textContent = 'Mencari lokasi GPS…';
-    }
-    if ($('#gpsToggle')) $('#gpsToggle').checked = !!sesi.gpsOn;
     if (sesi.pekerjaId && $('#sessPekerja')) $('#sessPekerja').value = sesi.pekerjaId;
-    drawRoute();
   }
 
   function tickSesi() {
@@ -504,19 +407,9 @@
     sesi.running = true;
     sesi.mula = Date.now();
     sesi.pekerjaId = pid;
-    sesi.gpsOn = $('#gpsToggle').checked;
     sesi.beg = 0;
-    sesi.jarakM = 0;
-    sesi.laluan = [];
-    sesi.gpsMula = null;
-    sesi.gpsAkhir = null;
-    sesi.acc = null;
     clearInterval(sesi.timer);
     sesi.timer = setInterval(tickSesi, 500);
-    if (sesi.gpsOn) {
-      if (!navigator.geolocation) toast('GPS tidak disokong pada peranti ini');
-      else startWatch();
-    }
     persistSesi();
     renderSesi();
     toast('Sesi dimulakan');
@@ -524,15 +417,12 @@
 
   function bukaTamatSesi() {
     if (!sesi.running) return;
-    const minit = Math.max(1, Math.round((Date.now() - sesi.mula) / 60000));
     const w = workerById(sesi.pekerjaId);
-    const bahagian = [
+    $('#endRingkasan').textContent = [
       (w ? w.nama : 'Pekerja'),
       fmtTimer(Date.now() - sesi.mula),
-      sesi.beg + ' beg',
-      sesi.gpsOn ? fmtJarak(sesi.jarakM) : 'tanpa GPS'
-    ].join(' · ');
-    $('#endRingkasan').textContent = bahagian + '. Nilai ini akan diisi ke borang log (kg masih perlu dimasukkan).';
+      sesi.beg + ' beg'
+    ].join(' · ') + '. Nilai ini akan diisi ke borang log (hasil kutipan kg masih perlu dimasukkan).';
     $('#endModal').classList.add('show');
   }
 
@@ -551,34 +441,18 @@
     $('#lMula').value = pad(mula.getHours()) + ':' + pad(mula.getMinutes());
     $('#lTamat').value = pad(tamat.getHours()) + ':' + pad(tamat.getMinutes());
     $('#lJam').value = jamAntara($('#lMula').value, $('#lTamat').value);
-    const bits = [];
-    if (sesi.gpsMula) bits.push('GPS mula: ' + sesi.gpsMula);
-    if (sesi.gpsAkhir) bits.push('tamat: ' + sesi.gpsAkhir);
-    if (sesi.jarakM) bits.push('jarak ' + fmtJarak(sesi.jarakM));
-    $('#lGpsNote').classList.toggle('hidden', !bits.length);
-    $('#lGpsNote').textContent = bits.join(' · ');
-    if (bits.length) {
-      const n = $('#lNota').value;
-      if (!n) $('#lNota').value = bits.join(' · ');
-    }
     tutupSesi(false);
     $('#endModal').classList.remove('show');
-    toast('Lengkapkan kg dan blok, kemudian simpan log');
+    toast('Lengkapkan hasil kutipan (kg) dan blok, kemudian simpan log');
     $('#lKg').focus();
   }
 
   function tutupSesi(buang) {
     clearInterval(sesi.timer);
     sesi.timer = null;
-    stopWatch();
     sesi.running = false;
     sesi.mula = null;
-    if (buang) {
-      sesi.beg = 0;
-      sesi.jarakM = 0;
-      sesi.laluan = [];
-      sesi.gpsMula = sesi.gpsAkhir = null;
-    }
+    if (buang) sesi.beg = 0;
     persistSesi();
     renderSesi();
   }
@@ -586,9 +460,10 @@
   function pulihSesi() {
     const saved = load(KEY.sesi, null);
     if (!saved || !saved.running || !saved.mula) return;
-    Object.assign(sesi, saved, { timer: null, watchId: null });
+    Object.assign(sesi, saved, { timer: null, beg: saved.beg || 0 });
+    delete sesi.gpsOn; delete sesi.watchId; delete sesi.laluan;
+    delete sesi.jarakM; delete sesi.gpsMula; delete sesi.gpsAkhir;
     sesi.timer = setInterval(tickSesi, 500);
-    if (sesi.gpsOn) startWatch();
   }
 
   /* ---------- Carta ---------- */
@@ -667,7 +542,7 @@
     $('#weekLabel').textContent = mon.getDate() + '–' + sun.getDate() + ' ' + BULAN_MS[sun.getMonth()] + ' ' + sun.getFullYear();
     const r = ringkasan(start, end);
     $('#weekStats').innerHTML =
-      statBox(fmtKg(r.totalKg), 'jumlah kg') +
+      statBox(fmtKg(r.totalKg), 'hasil kutipan (kg)') +
       statBox(r.workerDays, 'hari pekerja') +
       statBox(fmtKg(r.avgKgHari), 'purata kg/hari') +
       statBox(fmtJam(r.totalJam), 'jumlah jam');
@@ -688,10 +563,10 @@
     const { start, end, label } = monthRange(ym);
     const r = ringkasan(start, end);
     $('#monthStats').innerHTML =
-      statBox(fmtKg(r.totalKg), 'jumlah kg · ' + label) +
+      statBox(fmtKg(r.totalKg), 'hasil kutipan (kg) · ' + label) +
       statBox(r.workerDays, 'hari pekerja') +
       statBox(fmtKg(r.avgKgHari), 'purata kg/hari') +
-      statBox(r.stats.filter(s => s.days > 0).length + '/' + r.stats.length, 'pekerja aktif');
+      statBox(rm(nilaiHasil(r.totalKg)), 'nilai hasil (MPOB)');
     drawBars($('#chartBulan'), r.stats.filter(s => s.kg > 0).map(s => [s.pekerja.nama.split(' ')[0], s.kg]));
     const ranked = r.stats.filter(s => s.days > 0);
     const rk = $('#tblRank');
@@ -718,14 +593,15 @@
     });
     $('#gajiTotal').textContent = rm(total);
     const tb = $('#tblGaji');
-    tb.querySelector('thead').innerHTML = '<tr><th>Pekerja</th><th>Kadar</th><th class="n">Asas</th><th class="n">Bonus</th><th class="n">Jumlah</th></tr>';
+    tb.querySelector('thead').innerHTML = '<tr><th>Pekerja</th><th>Upah</th><th class="n">Nilai hasil</th><th class="n">Upah asas</th><th class="n">Bonus</th><th class="n">Jumlah upah</th></tr>';
     tb.querySelector('tbody').innerHTML = rows.map(({ s, g }) =>
       '<tr><td>' + escapeHtml(s.pekerja.nama) + '<div class="muted">' + s.days + ' hari · ' + fmtKg(s.kg) + ' kg</div></td>' +
       '<td>' + escapeHtml(kadarTeks(s.pekerja)) + '</td>' +
+      '<td class="n">' + rm(nilaiHasil(s.kg)) + '</td>' +
       '<td class="n">' + rm(g.asas) + '</td>' +
       '<td class="n"><input type="number" min="0" step="0.01" inputmode="decimal" data-bonus="' + s.pekerja.id + '" value="' + (g.bonus || '') + '" style="min-height:40px;width:96px;text-align:right" aria-label="Bonus"></td>' +
       '<td class="n"><b>' + rm(g.jumlah) + '</b></td></tr>'
-    ).join('') || '<tr><td colspan="5" class="muted">Tiada pekerja.</td></tr>';
+    ).join('') || '<tr><td colspan="6" class="muted">Tiada pekerja.</td></tr>';
   }
 
   function renderDash() {
@@ -751,10 +627,10 @@
   function eksportLogCsv() {
     const all = logAll().slice().sort((a, b) => a.tarikh.localeCompare(b.tarikh));
     if (!all.length) { toast('Tiada log untuk dieksport'); return; }
-    const head = ['Tarikh','ID Pekerja','Nama','Blok','kg','Beg/tong','Jam','Masa mula','Masa tamat','kg/jam','GPS mula','GPS tamat','Jarak (m)','Nota'];
+    const head = ['Tarikh','ID Pekerja','Nama','Blok','Hasil kutipan (kg)','Beg/tong','Jam','Masa mula','Masa tamat','kg/jam','Nilai hasil (RM)','Nota'];
     const rows = all.map(l => {
       const w = workerById(l.pekerjaId);
-      return [l.tarikh, w ? w.idPekerja : '', w ? w.nama : (l.pekerjaNama || ''), l.blok || '', Number(l.kg).toFixed(2), l.beg || 0, fmtJam(l.jam), l.masaMula || '', l.masaTamat || '', l.jam ? (l.kg / l.jam).toFixed(2) : '', l.gpsMula || '', l.gpsAkhir || '', l.jarakM ? Math.round(l.jarakM) : '', l.nota || ''];
+      return [l.tarikh, w ? w.idPekerja : '', w ? w.nama : (l.pekerjaNama || ''), l.blok || '', Number(l.kg).toFixed(2), l.beg || 0, fmtJam(l.jam), l.masaMula || '', l.masaTamat || '', l.jam ? (l.kg / l.jam).toFixed(2) : '', nilaiHasil(l.kg).toFixed(2), l.nota || ''];
     });
     const csv = '\ufeff' + [head, ...rows].map(r => r.map(csvQ).join(',')).join('\r\n');
     downloadText('BrondolTrack_log_' + hariISO(new Date()) + '.csv', csv, 'text/csv;charset=utf-8');
@@ -766,10 +642,10 @@
     const { start, end, label } = monthRange(ym);
     const r = ringkasan(start, end);
     if (!r.stats.length) { toast('Tiada data gaji'); return; }
-    const head = ['Bulan','ID','Nama','Jenis upah','Kadar','Hari','kg','Jam','kg/hari','kg/jam','Gaji kasar (RM)','Bonus (RM)','Jumlah (RM)'];
+    const head = ['Bulan','ID','Nama','Jenis upah','Kadar upah','Hari','Hasil kutipan (kg)','Jam','kg/hari','kg/jam','Nilai hasil MPOB (RM)','Upah asas (RM)','Bonus (RM)','Jumlah upah (RM)'];
     const rows = r.stats.map(s => {
       const g = gajiKira(s, ym);
-      return [label, s.pekerja.idPekerja, s.pekerja.nama, s.pekerja.jenisGaji === 'harian' ? 'Upah harian' : 'Kadar per kg', g.kadar, s.days, s.kg.toFixed(2), fmtJam(s.jam), fmtKg(s.kgHari), fmtKg(s.kgJam), g.asas.toFixed(2), g.bonus.toFixed(2), g.jumlah.toFixed(2)];
+      return [label, s.pekerja.idPekerja, s.pekerja.nama, s.pekerja.jenisGaji === 'harian' ? 'Upah harian' : 'Kadar upah per kg', g.kadar, s.days, s.kg.toFixed(2), fmtJam(s.jam), fmtKg(s.kgHari), fmtKg(s.kgJam), nilaiHasil(s.kg).toFixed(2), g.asas.toFixed(2), g.bonus.toFixed(2), g.jumlah.toFixed(2)];
     });
     const csv = '\ufeff' + [head, ...rows].map(r => r.map(csvQ).join(',')).join('\r\n');
     downloadText('BrondolTrack_gaji_' + ym + '.csv', csv, 'text/csv;charset=utf-8');
@@ -830,7 +706,11 @@
     const skop = pekerjaId
       ? (() => { const w = workerById(pekerjaId); return w ? ('Pekerja: ' + w.nama + ' (' + w.idPekerja + ')') : 'Seorang pekerja'; })()
       : 'Semua pekerja';
-    const namaFail = 'Laporan_Brondolan_' + slug(ladang) + '_' + ym + (pekerjaId ? '_' + slug((workerById(pekerjaId) || {}).idPekerja || 'pekerja') : '') + '.pdf';
+    const namaFail = opts.filename || (
+      'Laporan_Bulanan_Hasil_Kutipan_' + label.replace(/\s+/g, '') +
+      (pekerjaId ? '_' + slug((workerById(pekerjaId) || {}).idPekerja || 'pekerja') : '') +
+      '.pdf'
+    );
 
     const doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     const pageW = 210, margin = 16, right = pageW - margin;
@@ -870,11 +750,11 @@
     let y = 36;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(13);
-    doc.text('LAPORAN BULANAN KUTIPAN BRONDOLAN', pageW / 2, y, { align: 'center' });
-    y += 6;
+    doc.text('LAPORAN BULANAN HASIL KUTIPAN BUAH GUGUR', pageW / 2, y, { align: 'center' });
+    y += 5;
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(9);
-    doc.text('Rekod roller cage manual (ditolak dengan tangan, tanpa sensor atau automasi)', pageW / 2, y, { align: 'center' });
+    doc.text('Kutipan menggunakan roller cage manual', pageW / 2, y, { align: 'center' });
     y += 6;
     doc.setDrawColor(...green);
     doc.setLineWidth(0.6);
@@ -899,6 +779,14 @@
       doc.text(String(row[1]), x + 32, yy, { maxWidth: 56 });
     });
     y += 16;
+    const tetTan = Number(tet.mpobTan) > 0 ? Number(tet.mpobTan) : MPOB.rmTan;
+    const tetKg = kadarMpobKg();
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(7.5);
+    doc.setTextColor(60);
+    doc.text(mpobTeks(tetTan, tetKg) + '  (pintu kilang, ' + MPOB.rmPerOer.toFixed(2) + ' x ' + MPOB.oer.toFixed(2) + '% OER). Ini nilai hasil BTS, bukan upah pekerja.', margin, y, { maxWidth: pageW - margin * 2 });
+    doc.setTextColor(...ink);
+    y += 8;
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
@@ -916,10 +804,10 @@
         fmtKg(r.totalKg) + ' kg',
         String(r.workerDays),
         fmtKg(r.avgKgHari) + ' kg',
-        String(r.totalBeg),
+        rm(nilaiHasil(r.totalKg)),
         fmtJam(r.totalJam) + ' jam'
       ]],
-      head: [['Jumlah brondolan', 'Hari pekerja', 'Purata kg/hari', 'Jumlah beg/tong', 'Jumlah jam']],
+      head: [['Hasil kutipan', 'Hari pekerja', 'Purata kg/hari', 'Nilai hasil (MPOB)', 'Jumlah jam']],
       columnStyles: { 0: { halign: 'center' }, 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center' } }
     });
     y = doc.lastAutoTable.finalY + 10;
@@ -927,7 +815,7 @@
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
     doc.setTextColor(...green);
-    doc.text('2. Prestasi dan gaji pekerja', margin, y);
+    doc.text('2. Prestasi, nilai hasil dan upah pekerja', margin, y);
     doc.setTextColor(...ink);
     y += 3;
     const bodyGaji = r.stats.map(s => {
@@ -937,8 +825,7 @@
         s.pekerja.nama,
         String(s.days),
         fmtKg(s.kg),
-        fmtKg(s.kgHari),
-        fmtKg(s.kgJam),
+        nilaiHasil(s.kg).toFixed(2),
         kadarTeks(s.pekerja),
         g.asas.toFixed(2),
         g.bonus.toFixed(2),
@@ -946,13 +833,15 @@
       ];
     });
     const totalGaji = r.stats.reduce((sum, s) => sum + gajiKira(s, ym).jumlah, 0);
+    const totalNilai = nilaiHasil(r.totalKg);
     if (bodyGaji.length) {
       bodyGaji.push([
         { content: 'JUMLAH', colSpan: 3, styles: { fontStyle: 'bold', halign: 'right' } },
         { content: fmtKg(r.totalKg), styles: { fontStyle: 'bold', halign: 'right' } },
-        '', '', '',
-        { content: '', styles: {} },
+        { content: totalNilai.toFixed(2), styles: { fontStyle: 'bold', halign: 'right' } },
         '',
+        { content: r.stats.reduce((sum, s) => sum + gajiKira(s, ym).asas, 0).toFixed(2), styles: { fontStyle: 'bold', halign: 'right' } },
+        { content: r.stats.reduce((sum, s) => sum + gajiKira(s, ym).bonus, 0).toFixed(2), styles: { fontStyle: 'bold', halign: 'right' } },
         { content: totalGaji.toFixed(2), styles: { fontStyle: 'bold', halign: 'right' } }
       ]);
     }
@@ -964,13 +853,13 @@
       headStyles: { fillColor: green, textColor: 255, fontStyle: 'bold', halign: 'center', valign: 'middle' },
       columnStyles: {
         2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' },
-        5: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'right' }, 9: { halign: 'right' }
+        6: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'right' }
       },
       head: [[
-        'ID', 'Nama', 'Hari', 'Jumlah kg', 'kg/hari', 'kg/jam',
-        'Kadar', 'Gaji kasar (RM)', 'Bonus (RM)', 'Jumlah (RM)'
+        'ID', 'Nama', 'Hari', 'Hasil (kg)', 'Nilai hasil (RM)',
+        'Kadar upah', 'Upah (RM)', 'Bonus (RM)', 'Jumlah upah (RM)'
       ]],
-      body: bodyGaji.length ? bodyGaji : [['—', 'Tiada data', '', '', '', '', '', '', '', '']]
+      body: bodyGaji.length ? bodyGaji : [['—', 'Tiada data', '', '', '', '', '', '', '']]
     });
     y = doc.lastAutoTable.finalY + 10;
 
@@ -1036,7 +925,7 @@
     y += 5;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
-    const disclaim = 'Laporan ini dijana oleh aplikasi BrondolTrack daripada rekod yang dimasukkan secara manual oleh penyelia atau mandur di lapangan. Tiada sensor, motor atau automasi terlibat. Sila semak angka sebelum diluluskan.';
+    const disclaim = 'Laporan ini dijana oleh aplikasi BrondolTrack daripada rekod yang dimasukkan secara manual oleh penyelia atau mandur di lapangan. Nilai hasil menggunakan kadar rujukan MPOB (harga BTS di pintu kilang), bukan upah pekerja. Tiada sensor, motor atau automasi terlibat. Sila semak angka sebelum diluluskan.';
     doc.text(disclaim, margin, y, { maxWidth: pageW - margin * 2, align: 'justify' });
     y += 14;
 
@@ -1082,46 +971,61 @@
     return String(s || 'ladang').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'ladang';
   }
 
-  /* ---------- Data contoh ---------- */
-  function addContoh(senyap) {
-    const tet = tetapanGet();
-    if (!tet.ladang) {
-      save(KEY.tetapan, { ladang: 'Ladang Demo UiTM Jasin', blok: 'Bahagian A', alamat: 'Jasin, Melaka' });
-      fillTetapanForm();
-    }
-    let pekerja = pekerjaAll();
-    const want = [
-      { id: 'contoh-p01', nama: 'Ahmad bin Hassan', idPekerja: 'P01', jenisGaji: 'kg', kadar: 0.45 },
-      { id: 'contoh-p02', nama: 'Faizal bin Omar', idPekerja: 'P02', jenisGaji: 'kg', kadar: 0.45 },
-      { id: 'contoh-p03', nama: 'Hafiz bin Ismail', idPekerja: 'P03', jenisGaji: 'harian', kadar: 85 }
-    ];
-    want.forEach(w => {
-      if (!pekerja.some(x => x.id === w.id || x.idPekerja === w.idPekerja)) pekerja.push(w);
-    });
-    save(KEY.pekerja, pekerja);
+  /* ---------- Data pekerja (muat siap) ---------- */
+  const LADANG_SEDIA = {
+    ladang: 'Ladang Sri Jasin Sawit',
+    blok: 'Peringkat 2, Blok 7B',
+    alamat: 'Jasin, Melaka',
+    mpobTan: MPOB.rmTan,
+    mpobKg: MPOB.rmKg
+  };
 
-    const existing = new Set(logAll().map(l => l.tarikh + '|' + l.pekerjaId));
-    const logs = logAll();
-    const blocks = ['B12', 'B14', 'A3', 'A5'];
-    const workers = [
-      { id: 'contoh-p01', nama: 'Ahmad bin Hassan', skip: d => d.getDay() === 0 || (d.getDate() % 11 === 0) },
-      { id: 'contoh-p02', nama: 'Faizal bin Omar', skip: d => d.getDay() === 0 || d.getDate() === 13 || d.getDate() === 26 },
-      { id: 'contoh-p03', nama: 'Hafiz bin Ismail', skip: d => d.getDay() === 0 || d.getDay() === 6 || d.getDate() === 11 }
+  function muatDataPekerja(senyap) {
+    if (!senyap && (pekerjaAll().length || logAll().length)) {
+      if (!confirm('Ganti pekerja dan log sedia ada dengan data yang disediakan (10 pekerja, rekod November–Disember 2026)?')) return null;
+    }
+    save(KEY.tetapan, Object.assign({}, tetapanGet(), LADANG_SEDIA));
+
+    const want = [
+      { id: 'w-pkj-001', nama: 'Muhammad Rizal bin Yusuf', idPekerja: 'PKJ-001', jenisGaji: 'harian', kadar: 85 },
+      { id: 'w-pkj-002', nama: 'Selvam a/l Muthusamy', idPekerja: 'PKJ-002', jenisGaji: 'harian', kadar: 85 },
+      { id: 'w-pkj-003', nama: 'Supriyanto', idPekerja: 'PKJ-003', jenisGaji: 'harian', kadar: 80 },
+      { id: 'w-pkj-004', nama: 'Siti Nuraini binti Hassan', idPekerja: 'PKJ-004', jenisGaji: 'harian', kadar: 80 },
+      { id: 'w-pkj-005', nama: 'Rajesh a/l Krishnan', idPekerja: 'PKJ-005', jenisGaji: 'harian', kadar: 90 },
+      { id: 'w-pkj-006', nama: 'Agus Setiawan', idPekerja: 'PKJ-006', jenisGaji: 'harian', kadar: 80 },
+      { id: 'w-pkj-007', nama: 'Mohd Faizal bin Omar', idPekerja: 'PKJ-007', jenisGaji: 'harian', kadar: 85 },
+      { id: 'w-pkj-008', nama: 'Letchumi a/p Velu', idPekerja: 'PKJ-008', jenisGaji: 'harian', kadar: 80 },
+      { id: 'w-pkj-009', nama: 'Joko Prasetyo', idPekerja: 'PKJ-009', jenisGaji: 'harian', kadar: 80 },
+      { id: 'w-pkj-010', nama: 'Nurul Huda binti Kamal', idPekerja: 'PKJ-010', jenisGaji: 'harian', kadar: 85 }
     ];
+    save(KEY.pekerja, want);
+
+    const blocks = ['7A', '7B', '8A', '8B'];
+    const skips = [
+      d => d.getDay() === 0 || d.getDate() === 11,
+      d => d.getDay() === 0 || d.getDate() === 13 || d.getDate() === 27,
+      d => d.getDay() === 0 || d.getDay() === 6,
+      d => d.getDay() === 0 || d.getDate() === 18,
+      d => d.getDay() === 0 || d.getDate() === 6,
+      d => d.getDay() === 0 || d.getDay() === 6 || d.getDate() === 20,
+      d => d.getDay() === 0 || d.getDate() === 25,
+      d => d.getDay() === 0 || d.getDay() === 6,
+      d => d.getDay() === 0 || d.getDate() === 4 || d.getDate() === 19,
+      d => d.getDay() === 0 || d.getDate() === 16
+    ];
+    const logs = [];
     function maybeLog(y, m, d, w, idx) {
       const dt = new Date(y, m - 1, d);
       if (dt.getMonth() !== m - 1) return;
-      if (w.skip(dt)) return;
+      if (skips[idx](dt)) return;
       const tarikh = hariISO(dt);
-      const key = tarikh + '|' + w.id;
-      if (existing.has(key)) return;
       const seed = d * 3 + idx * 17 + m * 5;
-      const kg = Math.round((48 + (seed % 35) + idx * 4) * 10) / 10;
+      const kg = Math.round((42 + (seed % 38) + (idx % 4) * 3) * 10) / 10;
       const jam = [6.5, 7, 7.5, 8, 8][seed % 5];
       const beg = Math.max(1, Math.round(kg / 22));
       const blok = blocks[(d + idx) % blocks.length];
       logs.push({
-        id: 'contoh-' + w.id + '-' + tarikh,
+        id: 'log-' + w.idPekerja + '-' + tarikh,
         pekerjaId: w.id,
         pekerjaNama: w.nama,
         tarikh, blok, kg, beg,
@@ -1129,21 +1033,23 @@
         jam,
         masaMula: '',
         masaTamat: '',
-        nota: d % 9 === 0 ? 'Kawasan berlumpur' : (d % 7 === 0 ? 'Banyak pelepah' : ''),
-        gpsMula: null, gpsAkhir: null, jarakM: 0,
-        contoh: true
+        nota: d % 9 === 0 ? 'Kawasan berlumpur' : (d % 7 === 0 ? 'Banyak pelepah' : '')
       });
-      existing.add(key);
     }
-    for (let d = 1; d <= 30; d++) workers.forEach((w, i) => maybeLog(2026, 11, d, w, i));
-    for (let d = 1; d <= 4; d++) workers.forEach((w, i) => maybeLog(2026, 12, d, w, i));
+    want.forEach((w, i) => {
+      for (let d = 1; d <= 30; d++) maybeLog(2026, 11, d, w, i);
+      for (let d = 1; d <= 4; d++) maybeLog(2026, 12, d, w, i);
+    });
     save(KEY.log, logs);
 
-    const g = gajiAll();
-    if (!g['2026-11']) g['2026-11'] = {};
-    g['2026-11']['contoh-p01'] = { bonus: 30 };
-    g['2026-11']['contoh-p02'] = { bonus: 20 };
-    g['2026-11']['contoh-p03'] = { bonus: 15 };
+    const g = {};
+    g['2026-11'] = {
+      'w-pkj-001': { bonus: 40 },
+      'w-pkj-002': { bonus: 30 },
+      'w-pkj-005': { bonus: 50 },
+      'w-pkj-007': { bonus: 20 },
+      'w-pkj-010': { bonus: 25 }
+    };
     save(KEY.gaji, g);
 
     fillPekerjaSelects();
@@ -1151,16 +1057,24 @@
     renderPekerja();
     renderLogList();
     renderDash();
-    if (!senyap) toast('Data contoh ditambah (November–Disember 2026)');
+    if (!senyap) toast('Data pekerja dimuatkan');
     return { pekerja: pekerjaAll().length, log: logAll().length };
   }
 
   /* ---------- Tetapan ---------- */
+  function isiKadarMpobNota() {
+    const tan = Number($('#tMpobTan') && $('#tMpobTan').value) || MPOB.rmTan;
+    const kg = Number($('#tMpobKg') && $('#tMpobKg').value) || (tan / 1000);
+    if ($('#mpobNota')) $('#mpobNota').textContent = mpobTeks(tan, kg) + ' (pintu kilang).';
+  }
   function fillTetapanForm() {
     const t = tetapanGet();
     if ($('#tLadang')) $('#tLadang').value = t.ladang || '';
     if ($('#tBlok')) $('#tBlok').value = t.blok || '';
     if ($('#tAlamat')) $('#tAlamat').value = t.alamat || '';
+    if ($('#tMpobTan')) $('#tMpobTan').value = (t.mpobTan != null ? t.mpobTan : MPOB.rmTan);
+    if ($('#tMpobKg')) $('#tMpobKg').value = (t.mpobKg != null ? t.mpobKg : MPOB.rmKg);
+    isiKadarMpobNota();
   }
 
   /* ---------- Init & events ---------- */
@@ -1182,7 +1096,7 @@
       jenisGaji = b.dataset.jenis;
       $$('#jenisSeg button').forEach(x => x.classList.toggle('sel', x === b));
       $('#pKadarLabel').textContent = jenisGaji === 'harian' ? 'Upah harian (RM/hari)' : 'Kadar (RM/kg)';
-      $('#pKadar').placeholder = jenisGaji === 'harian' ? 'cth. 85' : 'cth. 0.45';
+      $('#pKadar').placeholder = jenisGaji === 'harian' ? '85' : '0.45';
     }));
 
     $('#pForm').addEventListener('submit', e => {
@@ -1259,21 +1173,11 @@
         jam,
         masaMula: caraMasa === 'waktu' ? $('#lMula').value : '',
         masaTamat: caraMasa === 'waktu' ? $('#lTamat').value : '',
-        nota: $('#lNota').value.trim(),
-        gpsMula: null,
-        gpsAkhir: null,
-        jarakM: 0
+        nota: $('#lNota').value.trim()
       };
-      const note = $('#lGpsNote').textContent || '';
-      if (note.includes('GPS') || note.includes('jarak')) {
-        rec.nota = rec.nota || note;
-      }
       const list = logAll();
       const idx = list.findIndex(x => x.id === rec.id);
       if (idx >= 0) {
-        rec.gpsMula = list[idx].gpsMula;
-        rec.gpsAkhir = list[idx].gpsAkhir;
-        rec.jarakM = list[idx].jarakM;
         list[idx] = Object.assign({}, list[idx], rec);
       } else list.push(rec);
       save(KEY.log, list);
@@ -1305,11 +1209,10 @@
       renderSesi();
       if (navigator.vibrate) navigator.vibrate(20);
     });
-    $('#gpsToggle').addEventListener('change', () => { sesi.gpsOn = $('#gpsToggle').checked; });
     $('#btnEndIsi').addEventListener('click', isiBorangDariSesi);
     $('#btnResume').addEventListener('click', () => $('#endModal').classList.remove('show'));
     $('#btnDiscard').addEventListener('click', () => {
-      if (!confirm('Buang sesi ini? Masa dan jarak tidak akan disimpan.')) return;
+      if (!confirm('Buang sesi ini? Masa sesi tidak akan disimpan.')) return;
       $('#endModal').classList.remove('show');
       tutupSesi(true);
       toast('Sesi dibuang');
@@ -1353,14 +1256,30 @@
     });
 
     $('#btnSaveTetapan').addEventListener('click', () => {
+      const tan = Number($('#tMpobTan').value) || 0;
+      const kg = Number($('#tMpobKg').value) || (tan / 1000);
       save(KEY.tetapan, {
         ladang: $('#tLadang').value.trim(),
         blok: $('#tBlok').value.trim(),
-        alamat: $('#tAlamat').value.trim()
+        alamat: $('#tAlamat').value.trim(),
+        mpobTan: tan,
+        mpobKg: kg
       });
+      isiKadarMpobNota();
+      renderDash();
       toast('Tetapan ladang disimpan');
     });
-    $('#btnContoh').addEventListener('click', () => addContoh(false));
+    if ($('#tMpobTan')) $('#tMpobTan').addEventListener('input', () => {
+      const tan = Number($('#tMpobTan').value) || 0;
+      if ($('#tMpobKg')) $('#tMpobKg').value = tan ? (tan / 1000) : '';
+      isiKadarMpobNota();
+    });
+    if ($('#tMpobKg')) $('#tMpobKg').addEventListener('input', () => {
+      const kg = Number($('#tMpobKg').value) || 0;
+      if ($('#tMpobTan')) $('#tMpobTan').value = kg ? (kg * 1000) : '';
+      isiKadarMpobNota();
+    });
+    $('#btnMuatData').addEventListener('click', () => muatDataPekerja(false));
     $('#btnClearAll').addEventListener('click', () => {
       if (!confirm('Padam SEMUA pekerja, log, gaji dan tetapan? Tindakan ini tidak boleh dibatalkan.')) return;
       [KEY.pekerja, KEY.log, KEY.gaji, KEY.tetapan, KEY.sesi].forEach(k => localStorage.removeItem(k));
@@ -1379,7 +1298,6 @@
         if (dashTab === 'minggu') renderWeek();
         if (dashTab === 'bulan') renderMonth();
       }
-      if (sesi.running) drawRoute();
     });
   }
 
@@ -1391,6 +1309,7 @@
     resetPForm();
     fillPekerjaSelects();
     fillTetapanForm();
+    if (!pekerjaAll().length) muatDataPekerja(true);
     pulihSesi();
     renderSesi();
     renderPekerja();
@@ -1400,7 +1319,7 @@
     }
     window.BrondolTrack = {
       VERSION,
-      addContoh,
+      muatDataPekerja,
       janaPDF,
       pekerja: pekerjaAll,
       logs: logAll,

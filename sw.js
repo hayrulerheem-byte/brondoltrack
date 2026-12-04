@@ -1,5 +1,5 @@
 /* BrondolTrack manual worker tracker – service worker */
-const CACHE = 'brondoltrack-manual-v3-20261204';
+const CACHE = 'brondoltrack-manual-v4-20261204';
 const ASSETS = [
   './',
   './index.html',
