@@ -254,7 +254,7 @@
       if (g.roundRect) g.roundRect(x, y, bwid, bh, 3); else g.rect(x, y, bwid, bh);
       g.fill();
       if (o.nilaiAtas && v > 0) { g.fillStyle = '#123a21'; g.font = '700 11px system-ui,sans-serif'; g.fillText(o.nilaiAtas(v), x + bwid / 2, y - 5); }
-      if (!o.labelJarang || i % o.labelJarang === 0 || i === n - 1) { g.fillStyle = '#5c6f62'; g.font = '11px system-ui,sans-serif'; g.fillText(label[i], x + bwid / 2, h - 8); }
+      if (!o.labelJarang || i === 0 || (i + 1) % o.labelJarang === 0) { g.fillStyle = '#5c6f62'; g.font = '11px system-ui,sans-serif'; g.fillText(label[i], x + bwid / 2, h - 8); }
     });
     if (o.tajuk) { g.textAlign = 'left'; g.fillStyle = '#5c6f62'; g.font = '12px system-ui,sans-serif'; g.fillText(o.tajuk, padL, 14); }
   }
