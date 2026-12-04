@@ -1,9 +1,9 @@
 /* BrondolTrack – penjejak aktiviti pekerja, roller cage manual */
-/* versi: manual-v5-20261204 */
+/* versi: manual-v6-20261204 */
 (function () {
   'use strict';
 
-  const VERSION = 'manual-v5-20261204';
+  const VERSION = 'manual-v6-20261204';
 
   /* Harga rasmi MPOB, Oktober 2026, wilayah Selatan (pintu kilang).
      Sumber: https://bepi.mpob.gov.my/images/infografik/Harga_Panduan_BTS_MPOB.png
@@ -243,7 +243,7 @@ const MPOB = {
   /* ---------- Navigasi ---------- */
   function show(id) {
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-    $$('nav button').forEach(b => b.classList.toggle('sel', b.dataset.s === id));
+    $$('#navEstet button').forEach(b => b.classList.toggle('sel', b.dataset.s === id));
     if (id === 's-dash') renderDash();
     if (id === 's-log') { fillPekerjaSelects(); renderLogList(); renderSesi(); }
     if (id === 's-pekerja') renderPekerja();
@@ -1109,7 +1109,7 @@ const MPOB = {
 
   /* ---------- Init & events ---------- */
   function bind() {
-    $$('nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.s)));
+    $$('#navEstet button').forEach(b => b.addEventListener('click', () => show(b.dataset.s)));
 
     $$('#caraSeg button').forEach(b => b.addEventListener('click', () => {
       caraMasa = b.dataset.cara;
@@ -1354,6 +1354,7 @@ const MPOB = {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+    window.BT_SHARED = { MPOB, BULAN_MS, mpobTeks, VERSION };
     window.BrondolTrack = {
       VERSION,
       muatDataPekerja,

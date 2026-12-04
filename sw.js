@@ -1,9 +1,14 @@
-/* BrondolTrack manual worker tracker – service worker */
-const CACHE = 'brondoltrack-manual-v5-20261204';
+/* BrondolTrack manual laman utama, pekebun kecil dan estet – service worker */
+const CACHE = 'brondoltrack-manual-v6-20261204';
 const ASSETS = [
   './',
   './index.html',
   './app.js',
+  './pk.js',
+  './mode.js',
+  './img/prototaip-roller-cage.jpg',
+  './img/cara-kerja.jpg',
+  './img/lakaran-roller-cage.jpg',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

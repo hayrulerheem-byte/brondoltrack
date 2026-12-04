@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BrondolTrack">
 <meta name="application-name" content="BrondolTrack">
-<meta name="brondoltrack-version" content="manual-v5-20261204">
-<meta name="description" content="Penjejak aktiviti pekerja untuk kutipan buah gugur / biji lerai dengan roller cage manual.">
-<title>BrondolTrack – Penjejak Aktiviti Pekerja</title>
+<meta name="brondoltrack-version" content="manual-v6-20261204">
+<meta name="description" content="BrondolTrack: roller cage manual untuk kutip buah gugur / biji lerai. Rekod kebun untuk pekebun kecil dan penjejak pekerja untuk estet.">
+<title>BrondolTrack – Roller Cage Manual untuk Buah Gugur</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -99,20 +99,166 @@ ol.steps li,ul.tips li{margin:0 0 8px}
 .credit b{color:var(--g8)}
 .hidden{display:none !important}
 .livebox{background:#0f2417;color:#bfe8c9;border-radius:12px;padding:10px 12px;font-size:13px}
+
+/* ===== v6: laman utama, mod pekebun kecil dan estet ===== */
+header .homebtn{white-space:nowrap;margin-left:auto;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:13px;min-height:40px;padding:6px 14px;cursor:pointer}
+header .homebtn+.conn{margin-left:8px}
+#home,#mainPk{display:none}
+body.mode-home #home{display:block}
+body.mode-pk #mainPk{display:block}
+body:not(.mode-estet) #mainEstet,body:not(.mode-estet) #navEstet{display:none}
+body:not(.mode-pk) #navPk{display:none}
+body.mode-home{padding-bottom:28px}
+body.mode-home #btnHome,body.mode-home #connPill,body.mode-pk #connPill{display:none}
+body.mode-pk #btnHome{margin-left:auto}
+#home{max-width:560px;margin:0 auto;padding:14px}
+.hero{background:#fff;border-radius:var(--rad);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
+.hero-img{display:block;width:100%;height:230px;object-fit:cover;object-position:50% 12%}
+.hero-txt{padding:16px}
+.hero-txt h2{margin:0 0 6px;font-size:22px;line-height:1.2;color:var(--g9)}
+.hero-txt p{margin:0;color:var(--mut)}
+.choice{margin-bottom:14px}
+.choice h3{margin:4px 2px 10px;font-size:18px;color:var(--g9)}
+.bigchoice{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:96px;border:0;border-radius:20px;padding:14px 16px;margin-bottom:12px;text-align:left;cursor:pointer;color:#fff;box-shadow:var(--sh)}
+.bigchoice.pk{background:linear-gradient(135deg,#2a7444,#1f5a34)}
+.bigchoice.es{background:linear-gradient(135deg,#34506b,#1f3a52)}
+.bigchoice .em{font-size:40px;line-height:1}
+.bigchoice .tx b{display:block;font-size:21px;line-height:1.15}
+.bigchoice .tx small{display:block;margin-top:4px;font-size:14px;opacity:.9;line-height:1.3}
+.bigchoice .cur{display:none;position:absolute;top:8px;right:10px;background:var(--y);color:var(--g9);font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+body[data-saved="pk"] .bigchoice.pk .cur,body[data-saved="estet"] .bigchoice.es .cur{display:block}
+.bigchoice:active{transform:scale(.98)}
+ul.why{margin:0;padding-left:20px}
+ul.why li{margin:0 0 9px}
+.srcnote{background:#fff6e0;border-radius:12px;padding:10px 12px;font-size:13px;color:#6a4a10;margin:10px 0 0}
+.srcnote a{color:#6a4a10}
+.pic{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px;border:1px solid #e3ebe5}
+.who>div{background:var(--g1);border-radius:14px;padding:12px;margin-bottom:8px}
+.who p{margin:4px 0 0;font-size:14px}
+.pkscreen{display:none}.pkscreen.active{display:block}
+.opt{font-weight:500;color:#8a9a8f;font-size:12px}
+.pkfarm{font-size:22px;font-weight:800;color:var(--g9);margin:0 0 10px}
+.quick{display:flex;gap:8px;margin-top:8px}
+.quick button{flex:1;min-height:52px;border:0;border-radius:12px;background:var(--g1);color:var(--g8);font-size:18px;font-weight:800;cursor:pointer}
+.quick button:active{transform:scale(.96)}
+.pktab{width:100%;border-collapse:collapse;font-size:17px}
+.pktab td{padding:10px 4px;border-bottom:1px solid #edf1ee}
+.pktab tr.sub td{font-weight:800}
+.pktab td.n{white-space:nowrap;text-align:right}
+.bigmoney{margin-top:12px;background:var(--g8);color:#fff;border-radius:16px;padding:14px;text-align:center}
+.bigmoney span{display:block;font-size:14px;opacity:.9}
+.bigmoney b{display:block;font-size:34px;line-height:1.15;color:var(--y)}
+ul.links{list-style:none;margin:0;padding:0}
+ul.links li{margin:0 0 10px}
+ul.links a{display:block;background:var(--g1);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--g9)}
+ul.links a b{display:block;color:var(--g8)}
+ul.links a small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+ul.srcs{margin:0;padding-left:18px;font-size:13px}
+ul.srcs li{margin:0 0 6px}
+.tipnum{background:var(--g1);border-radius:14px;padding:12px;margin:10px 0;text-align:center}
+.tipnum b{display:block;font-size:26px;color:var(--g8);line-height:1.15}
+.tipnum span{font-size:13px;color:var(--mut)}
+/* mod pekebun kecil: besar dan mudah dibaca */
+body.mode-pk{font-size:18px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body.mode-pk main{max-width:560px}
+body.mode-pk .card h2{font-size:20px}
+body.mode-pk label{font-size:16px;color:#33493a;margin-top:14px}
+body.mode-pk input,body.mode-pk select,body.mode-pk textarea{min-height:62px;font-size:22px;border-radius:14px}
+body.mode-pk input[type=date],body.mode-pk input[type=month]{font-size:20px}
+body.mode-pk .btn{min-height:68px;font-size:20px;border-radius:16px}
+body.mode-pk .btn.sm{min-height:56px;font-size:16px}
+body.mode-pk .stat b{font-size:25px;white-space:nowrap}
+body.mode-pk .stat span{font-size:13px;line-height:1.3;display:block;margin-top:2px}
+body.mode-pk .seg button{min-height:58px;font-size:16px}
+body.mode-pk .muted{font-size:14px}
+body.mode-pk nav button{min-height:80px;font-size:14px}
+body.mode-pk nav button .ic{font-size:28px}
+body.mode-pk .list .kg{font-size:22px;min-width:92px}
+body.mode-pk .list .item{cursor:pointer;padding:14px 0}
+body.mode-pk ol.steps li{margin-bottom:10px}
 </style>
 </head>
 <body>
-<!-- brondoltrack-manual-v5-20261204 -->
+<!-- brondoltrack-manual-v6-20261204 -->
 <header>
   <div class="logo">🌴</div>
   <div>
     <h1>BrondolTrack</h1>
-    <small>Penjejak aktiviti · Buah gugur / biji lerai</small>
+    <small id="hdrSub">Roller cage manual · Buah gugur / biji lerai</small>
   </div>
+  <button id="btnHome" class="homebtn" type="button" aria-label="Laman utama">🏠 Utama</button>
   <div id="connPill" class="conn">Sedia</div>
 </header>
 
-<main>
+<!-- ========== LAMAN UTAMA ========== -->
+<section id="home">
+  <div class="hero">
+    <img class="hero-img" src="img/prototaip-roller-cage.jpg" alt="Prototaip roller cage: sangkar jaring dawai dengan dua tayar, sedang dipasang" width="720" height="943">
+    <div class="hero-txt">
+      <h2>Kutip buah gugur dengan lebih mudah, tanpa enjin</h2>
+      <p>Roller cage manual: tolak dengan tangan, buah gugur / biji lerai terperangkap di dalam sangkar jaring dawai.</p>
+    </div>
+  </div>
+
+  <div class="choice">
+    <h3>Pilih untuk bermula</h3>
+    <button class="bigchoice pk" type="button" data-mode="pk">
+      <span class="em">🧑‍🌾</span>
+      <span class="tx"><b>Saya Pekebun Kecil</b><small>Rekod hasil, harga dan pendapatan kebun. Mudah dan besar.</small></span>
+      <span class="cur">✔ Mod semasa</span>
+    </button>
+    <button class="bigchoice es" type="button" data-mode="estet">
+      <span class="em">🏢</span>
+      <span class="tx"><b>Saya Pengurus Estet</b><small>Jejak setiap pekerja, kira gaji dan jana laporan PDF.</small></span>
+      <span class="cur">✔ Mod semasa</span>
+    </button>
+    <p class="muted" style="text-align:center;margin:10px 0 0">Pilihan anda diingati. Tekan <b>🏠 Utama</b> di atas untuk menukar bila-bila masa.</p>
+  </div>
+
+  <div class="card">
+    <h2>✅ Kenapa roller cage manual?</h2>
+    <ul class="why">
+      <li><b>Tanpa enjin, bateri atau minyak.</b> Ditolak dengan tangan, senang dibawa ke antara baris pokok.</li>
+      <li><b>Kurang membongkok.</b> MPOB melaporkan roller picker sejenis kurang memenatkan dan mengurangkan sakit belakang pengutip.</li>
+      <li><b>Buah terkumpul lebih bersih.</b> Menggaru boleh membawa sampah sehingga 60% daripada berat; roller picker MPOB menghasilkan buah bebas sampah.</li>
+      <li><b>Jangan biar rugi.</b> Buah gugur yang tidak dikutip kira-kira 3%–5% daripada berat tandan.</li>
+      <li><b>Boleh dibuat sendiri.</b> Bahan mudah: jaring dawai, dua tayar plastik, paip PVC dan ikatan dawai.</li>
+    </ul>
+    <p class="srcnote">Prototaip kumpulan kami (saiz kecil) masih diuji. Angka MPOB di atas ialah bagi roller picker sejenis, bukan ukuran prototaip ini.<br>
+      Sumber: <a href="https://palmoilis.mpob.gov.my/publications/TOT/TT-419.pdf" target="_blank" rel="noopener">MPOB TT No. 419, Roller-type Oil Palm Loose Fruit Picker</a></p>
+  </div>
+
+  <div class="card">
+    <h2>🛠️ Cara kerja</h2>
+    <ol class="steps">
+      <li>Tolak roller di atas buah gugur / biji lerai di bawah pokok.</li>
+      <li>Biji tertekan masuk ke dalam sangkar melalui celah jaring dan terperangkap.</li>
+      <li>Buka ikatan tayar, tuang hasil kutipan ke dalam guni.</li>
+    </ol>
+    <img class="pic" src="img/cara-kerja.jpg" alt="Lakaran tiga langkah: tolak, biji masuk sangkar, tuang ke guni; saiz kecil dan saiz besar" loading="lazy" width="1100" height="770">
+    <img class="pic" src="img/lakaran-roller-cage.jpg" alt="Lakaran bahagian roller cage: jaring dawai, dua tayar, pemegang paip PVC" loading="lazy" width="1100" height="715">
+  </div>
+
+  <div class="card">
+    <h2>👥 Untuk siapa?</h2>
+    <div class="who">
+      <div><b>🧑‍🌾 Pekebun kecil</b><p>Catat kutipan harian, jualan BTS, upah (jika ada), dan lihat pendapatan bulanan. Ada laporan PDF satu muka surat untuk simpanan atau ditunjukkan kepada agensi.</p></div>
+      <div><b>🏢 Estet / ladang</b><p>Senarai pekerja, log harian, prestasi mingguan dan bulanan, gaji dan laporan audit PDF.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>👨‍🎓 Dibangunkan oleh</h2>
+    <div class="credit">
+      <b>Projek Inovasi AGR675 – Agricultural Extension</b><br>
+      Universiti Teknologi MARA (UiTM) Cawangan Melaka, Kampus Jasin<br>
+      Kumpulan M3AT2406A<br>
+      Pensyarah: Puan Nur Wajihah Mohd Nawi
+    </div>
+  </div>
+</section>
+
+<main id="mainEstet">
 <!-- ========== LOG HARIAN ========== -->
 <section id="s-log" class="screen active">
   <div class="card" id="sessCard">
@@ -335,7 +481,7 @@ ol.steps li,ul.tips li{margin:0 0 8px}
     <h2>ℹ️ Tentang BrondolTrack</h2>
     <p>BrondolTrack ialah aplikasi rakan lapangan untuk <b>kutipan buah gugur / biji lerai</b> menggunakan roller cage yang ditolak dengan tangan — tanpa motor, sensor atau Bluetooth.</p>
     <p>Aplikasi ini menjejak aktiviti <b>setiap pekerja</b>: log harian, ringkasan mingguan, prestasi bulanan, pengiraan gaji, dan laporan PDF untuk audit ladang.</p>
-    <p class="muted">Data disimpan dalam telefon (localStorage) sahaja. Boleh digunakan tanpa internet selepas lawatan pertama. Versi <span id="appVersion">manual-v5-20261204</span>.</p>
+    <p class="muted">Data disimpan dalam telefon (localStorage) sahaja. Boleh digunakan tanpa internet selepas lawatan pertama. Versi <span id="appVersion">manual-v6-20261204</span>.</p>
   </div>
 
   <div class="card">
@@ -432,7 +578,225 @@ ol.steps li,ul.tips li{margin:0 0 8px}
 </section>
 </main>
 
-<nav>
+<main id="mainPk">
+<!-- ===== REKOD ===== -->
+<section id="pk-rekod" class="pkscreen active">
+  <div class="card hint" id="pkBanner" hidden>
+    Data kebun awal telah disediakan. Mahu guna maklumat kebun anda sendiri?
+    <button class="btn ghost sm" type="button" id="pkMulaBanner" style="margin-top:8px">Mula dengan data saya</button>
+  </div>
+
+  <div class="card pkhead">
+    <div class="pkfarm" id="pkFarmName">Kebun</div>
+    <div class="grid2">
+      <div class="stat"><b id="pkBulanKg">0</b><span>kg buah gugur bulan ini</span></div>
+      <div class="stat"><b id="pkBulanRm">RM 0</b><span>pendapatan bulan ini</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📝 Rekod hari ini</h2>
+    <form id="pkForm" autocomplete="off">
+      <input type="hidden" id="pkId">
+      <label for="pkTarikh">Tarikh</label>
+      <input type="date" id="pkTarikh" required>
+
+      <label for="pkKg">Buah gugur dikutip (kg)</label>
+      <input type="number" id="pkKg" inputmode="decimal" step="0.1" min="0" placeholder="0">
+      <div class="quick">
+        <button type="button" data-add="1">+1</button>
+        <button type="button" data-add="5">+5</button>
+        <button type="button" data-add="10">+10</button>
+        <button type="button" data-clearkg="1">Kosong</button>
+      </div>
+
+      <label for="pkBts">BTS dijual (kg) <span class="opt">pilihan</span></label>
+      <input type="number" id="pkBts" inputmode="decimal" step="1" min="0" placeholder="0">
+
+      <label>Siapa yang kutip? <span class="opt">pilihan</span></label>
+      <div class="seg pkseg" id="pkSiapaSeg">
+        <button type="button" data-who="sendiri" class="sel">Saya sendiri</button>
+        <button type="button" data-who="keluarga">Keluarga</button>
+        <button type="button" data-who="upahan">Pekerja upahan</button>
+      </div>
+      <div id="pkUpahWrap" class="hidden">
+        <label for="pkUpah">Upah dibayar (RM)</label>
+        <input type="number" id="pkUpah" inputmode="decimal" step="0.01" min="0" placeholder="0">
+      </div>
+
+      <label for="pkJam">Jam bekerja <span class="opt">pilihan</span></label>
+      <input type="number" id="pkJam" inputmode="decimal" step="0.25" min="0" placeholder="0">
+
+      <label for="pkNota">Catatan <span class="opt">pilihan</span></label>
+      <input id="pkNota" placeholder="Tanah lembap, hujan, dll.">
+
+      <div style="height:16px"></div>
+      <button class="btn y" type="submit" id="pkSimpan">💾 Simpan Rekod</button>
+      <div style="height:10px"></div>
+      <button class="btn ghost hidden" type="button" id="pkBatal">Batal sunting</button>
+      <div style="height:10px"></div>
+      <button class="btn r hidden" type="button" id="pkPadam">🗑️ Padam rekod ini</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>🕘 Rekod terkini <span class="muted">(tekan untuk sunting)</span></h2>
+    <div class="list" id="pkList"></div>
+  </div>
+</section>
+
+<!-- ===== BULAN INI ===== -->
+<section id="pk-bulan" class="pkscreen">
+  <div class="card">
+    <h2>📊 Ringkasan bulan</h2>
+    <label for="pkBulanSel">Pilih bulan</label>
+    <input type="month" id="pkBulanSel">
+    <div class="grid2" style="margin-top:12px">
+      <div class="stat"><b id="sKg">0</b><span>kg buah gugur</span></div>
+      <div class="stat"><b id="sBts">0</b><span>kg BTS dijual</span></div>
+      <div class="stat"><b id="sHari">0</b><span>hari mengutip</span></div>
+      <div class="stat"><b id="sJam">0</b><span>jam bekerja</span></div>
+    </div>
+    <p class="muted" id="sPerc" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <h2>💰 Pendapatan</h2>
+    <table class="pktab">
+      <tr><td>Jualan buah gugur</td><td class="n" id="iGugur">RM 0.00</td></tr>
+      <tr><td>Jualan BTS</td><td class="n" id="iBts">RM 0.00</td></tr>
+      <tr class="sub"><td>Jumlah jualan</td><td class="n" id="iJumlah">RM 0.00</td></tr>
+      <tr><td>Tolak: upah pekerja upahan</td><td class="n" id="iUpah">RM 0.00</td></tr>
+    </table>
+    <div class="bigmoney"><span>Pendapatan selepas upah</span><b id="iBersih">RM 0.00</b></div>
+    <p class="muted" id="iNota" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <h2>📈 Buah gugur setiap hari (kg)</h2>
+    <canvas id="pkChartHari"></canvas>
+  </div>
+  <div class="card">
+    <h2>📈 Pendapatan 6 bulan (RM)</h2>
+    <canvas id="pkChartBulan"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>📄 Rekod bulanan (PDF)</h2>
+    <p class="muted" style="margin-top:0">Satu muka surat yang kemas untuk disimpan atau ditunjukkan kepada agensi.</p>
+    <button class="btn y" type="button" id="pkPDF">📄 Muat Turun Rekod Bulanan</button>
+  </div>
+</section>
+
+<!-- ===== KEBUN ===== -->
+<section id="pk-kebun" class="pkscreen">
+  <div class="card">
+    <h2>🌴 Maklumat kebun</h2>
+    <label for="kNama">Nama kebun</label>
+    <input id="kNama" placeholder="Kebun Pak Hamid">
+    <label for="kPemilik">Nama pemilik <span class="opt">pilihan</span></label>
+    <input id="kPemilik">
+    <label for="kLuas">Luas kebun</label>
+    <div class="row">
+      <input type="number" id="kLuas" inputmode="decimal" step="0.01" min="0" placeholder="4">
+      <div class="seg pkseg" id="kUnitSeg" style="margin:0">
+        <button type="button" data-unit="ekar" class="sel">Ekar</button>
+        <button type="button" data-unit="ha">Hektar</button>
+      </div>
+    </div>
+    <p class="muted" id="kLuasNota" style="margin:6px 0 0"></p>
+    <label for="kKampung">Kampung / mukim <span class="opt">pilihan</span></label>
+    <input id="kKampung" placeholder="Rengit">
+    <label for="kDaerah">Daerah</label>
+    <input id="kDaerah" placeholder="Batu Pahat">
+    <label for="kNegeri">Negeri</label>
+    <select id="kNegeri"></select>
+    <label for="kLesen">No. lesen MPOB <span class="opt">pilihan</span></label>
+    <input id="kLesen" placeholder="Jika ada">
+  </div>
+
+  <div class="card">
+    <h2>💵 Harga jualan</h2>
+    <label for="kHarga">Harga jual BTS dan buah gugur (RM/tan)</label>
+    <input type="number" id="kHarga" inputmode="decimal" step="0.01" min="0">
+    <p class="muted" id="kHargaNota" style="margin:8px 0 0"></p>
+    <div style="height:10px"></div>
+    <button class="btn ghost" type="button" id="kGunaMpob">Guna harga MPOB</button>
+  </div>
+
+  <div class="card">
+    <button class="btn y" type="button" id="kSimpan">💾 Simpan maklumat kebun</button>
+  </div>
+
+  <div class="card">
+    <h2>🗂️ Data</h2>
+    <button class="btn ghost" type="button" id="kMuat">📥 Muat Data Kebun</button>
+    <div style="height:10px"></div>
+    <button class="btn r" type="button" id="kMula">🗑️ Mula dengan data saya</button>
+    <p class="muted" style="margin:8px 0 0">Data disimpan dalam telefon anda sahaja. Tidak dihantar ke mana-mana.</p>
+  </div>
+
+  <div class="card">
+    <button class="btn ghost" type="button" data-gohome="1">🏠 Laman Utama / Tukar mod</button>
+  </div>
+</section>
+
+<!-- ===== BANTUAN ===== -->
+<section id="pk-bantuan" class="pkscreen">
+  <div class="card">
+    <h2>💡 Berapa tambahan pendapatan?</h2>
+    <div id="pkTip"></div>
+  </div>
+
+  <div class="card">
+    <h2>🛠️ Cara guna roller cage</h2>
+    <ol class="steps">
+      <li>Tolak roller di atas buah gugur di bawah pokok.</li>
+      <li>Biji masuk ke dalam sangkar jaring dawai.</li>
+      <li>Buka ikatan tayar, tuang ke dalam guni.</li>
+      <li>Catat kg di skrin <b>Rekod</b>.</li>
+    </ol>
+    <img class="pic" src="img/cara-kerja.jpg" alt="Lakaran cara kerja roller cage" loading="lazy" width="1100" height="770">
+  </div>
+
+  <div class="card">
+    <h2>🤝 Bantuan dan nasihat</h2>
+    <p style="margin-top:0">Pekebun kecil sawit ialah pemilik kurang daripada 40.46 hektar (100 ekar).</p>
+    <ul class="links">
+      <li><a href="https://mpob.gov.my/2025/09/unit-khidmat-pengembangan/" target="_blank" rel="noopener"><b>MPOB – Pegawai TUNAS</b><small>Nasihat, latihan dan pensijilan GAP / MSPO untuk pekebun kecil persendirian</small></a></li>
+      <li><a href="https://mpob.gov.my/secd-2/" target="_blank" rel="noopener"><b>MPOB – Bahagian Pengembangan &amp; Pensijilan Pekebun Kecil</b><small>Maklumat bahagian dan khidmat sokongan</small></a></li>
+      <li><a href="https://www.risda.gov.my/ms/component/content/category/pekebun-kecil?Itemid=101" target="_blank" rel="noopener"><b>RISDA – Pekebun Kecil</b><small>Khidmat untuk pekebun kecil (terutamanya getah)</small></a></li>
+      <li><a href="https://felcra.com.my/ms/" target="_blank" rel="noopener"><b>FELCRA Berhad</b><small>Penyatuan dan pemulihan tanah untuk peserta</small></a></li>
+      <li><a href="https://www.felda.gov.my/" target="_blank" rel="noopener"><b>FELDA</b><small>Maklumat untuk peneroka</small></a></li>
+    </ul>
+    <p class="muted">Bantuan bergantung kelayakan dan skim semasa. Sila hubungi pejabat berkenaan.</p>
+  </div>
+
+  <div class="card">
+    <h2>📱 Pasang ke skrin utama</h2>
+    <p class="muted" style="margin-top:0">Android Chrome: menu ⋮ → <i>Tambah ke skrin utama</i>. iPhone Safari: butang Kongsi → <i>Add to Home Screen</i>. Boleh digunakan tanpa internet.</p>
+  </div>
+
+  <div class="card">
+    <h2>📚 Sumber</h2>
+    <ul class="srcs">
+      <li>Buah gugur 3%–5% daripada berat tandan: <a href="https://palmoilis.mpob.gov.my/publications/TOT/TT-419.pdf" target="_blank" rel="noopener">MPOB TT No. 419</a></li>
+      <li>Purata hasil BTS pekebun kecil persendirian ikut negeri (tinjauan 2023/24): <a href="https://pnbri.com.my/sites/default/files/2025-09/PALMA%20Report%20(FINAL)_2.pdf" target="_blank" rel="noopener">PNB Research Institute, 2025</a>. Data Buku Rekod Kebun MPOB: 14.42–17.01 t/ha/tahun.</li>
+      <li>Harga rujukan BTS: <a href="https://bepi.mpob.gov.my/images/infografik/Harga_Panduan_BTS_MPOB.png" target="_blank" rel="noopener">MPOB, Oktober 2026, wilayah Selatan</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<nav id="navPk">
+  <button data-pks="pk-rekod" class="sel"><span class="ic">📝</span>Rekod</button>
+  <button data-pks="pk-bulan"><span class="ic">📊</span>Bulan Ini</button>
+  <button data-pks="pk-kebun"><span class="ic">🌴</span>Kebun</button>
+  <button data-pks="pk-bantuan"><span class="ic">💡</span>Bantuan</button>
+</nav>
+
+
+<nav id="navEstet">
   <button data-s="s-log" class="sel"><span class="ic">📝</span>Log</button>
   <button data-s="s-pekerja"><span class="ic">👷</span>Pekerja</button>
   <button data-s="s-dash"><span class="ic">📈</span>Prestasi</button>
@@ -455,5 +819,7 @@ ol.steps li,ul.tips li{margin:0 0 8px}
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/jspdf.plugin.autotable.min.js"></script>
 <script src="app.js"></script>
+<script src="pk.js"></script>
+<script src="mode.js"></script>
 </body>
 </html>

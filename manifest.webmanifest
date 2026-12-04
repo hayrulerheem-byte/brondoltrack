@@ -1,7 +1,7 @@
 {
   "name": "BrondolTrack",
   "short_name": "BrondolTrack",
-  "description": "Penjejak aktiviti pekerja untuk kutipan buah gugur / biji lerai dengan roller cage manual.",
+  "description": "Roller cage manual untuk kutip buah gugur / biji lerai. Rekod kebun untuk pekebun kecil dan penjejak pekerja untuk estet.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
